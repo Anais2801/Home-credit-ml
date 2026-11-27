@@ -1,0 +1,25 @@
+# Original and intermediate datasets remain local.
+data/*
+!data/raw/
+data/raw/*
+!data/raw/.gitkeep
+*.csv
+*.parquet
+*.feather
+
+# Local Python environments and caches.
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.pytest_cache/
+
+# Machine-specific settings and credentials.
+.vscode/
+.env
+.env.*
+
+# Operating system files.
+.DS_Store
+Thumbs.db
