@@ -1,0 +1,22 @@
+{
+  "problem": "Integer bin counts selected different class-specific boundaries.",
+  "original_age_range_target0": [
+    20.503764544832308,
+    69.07323750855578
+  ],
+  "original_age_range_target1": [
+    21.021218343600275,
+    68.90622861054072
+  ],
+  "original_log_income_range_target0": [
+    10.152337836193743,
+    16.705887371403215
+  ],
+  "original_log_income_range_target1": [
+    10.203629181337648,
+    18.57768450130904
+  ],
+  "fix": "Shared age and log-income bin boundaries computed on development and supplied explicitly to both classes.",
+  "original_code": "fig, axes = plt.subplots(1, 2, figsize=(11, 4))\nfor label, color in [(0, \"#346a94\"), (1, \"#d27b48\")]:\n    rows = dev[\"TARGET\"].eq(label)\n    age = -dev.loc[rows, \"DAYS_BIRTH\"] / 365.25\n    income = dev.loc[rows, \"AMT_INCOME_TOTAL\"].dropna()\n    axes[0].hist(age, bins=30, density=True, histtype=\"step\", linewidth=1.5,\n                 label=f\"target={label}\", color=color)\n    axes[1].hist(np.log1p(income[income >= 0]), bins=40, density=True, histtype=\"step\",\n                 linewidth=1.5, label=f\"target={label}\", color=color)\naxes[0].set_xlabel(\"Age (years)\")\naxes[1].set_xlabel(\"log1p(income), original currency unspecified\")\nfor ax in axes:\n    ax.set_ylabel(\"Density\")\n    ax.legend()\nfig.suptitle(\"Development distributions by outcome\")\nfig.tight_layout()\nfig.savefig(figures / \"development_distributions.png\", dpi=160)\nplt.show()\n",
+  "verification": "Corrected notebook 01 code cells rerun successfully; shared-edge equality assertions passed for both groups; generated figure inspected."
+}

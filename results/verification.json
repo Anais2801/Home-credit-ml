@@ -1,0 +1,21 @@
+{
+  "execution": "Sequential execution of all code cells in Python plus nbformat validation; interactive Jupyter kernel transport is restricted in the reference environment.",
+  "notebooks": [
+    {
+      "notebook": "01_exploration.ipynb",
+      "code_cells": 8,
+      "all_executed": true,
+      "errors": 0
+    },
+    {
+      "notebook": "02_baseline.ipynb",
+      "code_cells": 8,
+      "all_executed": true,
+      "errors": 0
+    }
+  ],
+  "windows_python313_direct_wheels": "Downloaded successfully for all pinned direct packages; not a Windows execution test.",
+  "final_test": "Reserved, not evaluated.",
+  "team_reproduction": "Pending.",
+  "git_exclusions": "Verified using git check-ignore in an isolated temporary repository."
+}

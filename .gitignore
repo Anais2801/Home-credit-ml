@@ -1,0 +1,22 @@
+# Raw data, split identifiers, OOF predictions and trained models remain local.
+data/*
+!data/raw/
+data/raw/*
+!data/raw/.gitkeep
+*.joblib
+*.pkl
+
+# Python environments and generated caches.
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.pytest_cache/
+
+# Local settings and credentials.
+.vscode/
+.env
+.env.*
+.DS_Store
+Thumbs.db
