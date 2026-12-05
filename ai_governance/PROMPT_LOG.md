@@ -1,146 +1,101 @@
-# AI assistance prompt log
+# Critical AI interactions — revision for individual completion
 
-## Status
+Anaïs Berkowicz and Clémence Morin — 5 December 2026.
 
-Update on 2026-11-27: Anaïs has now executed both notebooks locally on Windows/Python 3.13.7 and supplied their outputs. The initial statuses in interaction 1 describe the earlier planning stage. Local reproduction is detailed under interaction 2 below. The two recorded critical interactions are not a claim that the final 4-6 interaction requirement is already met.
+## Recording convention
 
-This log selects substantive technical exchanges rather than recording every setup question. Summaries are labelled as summaries; quoted prompts preserve the original wording. Verification status is updated as checks are performed.
+Entries P1–P4 retain genuine request excerpts from the shared conversation. They are excerpts rather than complete transcripts; their English explanations are summaries. P5–P6 are the two final-verification formulations proposed with ChatGPT assistance and explicitly adopted in the shared team session. Their validated French wording is retained exactly with an English summary. They are dated as current interactions, not backdated or presented as independently written historical prompts. Earlier output-only quotations have been replaced by actual request evidence.
 
-The detailed brief requires 4-6 critical interactions in total, with participation from every student. For this binôme, aim for 2-3 genuine critical interactions per student.
+The authors met and carried out milestone 3 together. The log records each member's attributed final-review entry alongside their joint work. Drafting assistance and shared-session adoption are explicit; no separate independent discovery or verification by either student is invented.
 
-## Interaction 1 - Project definition, source review and evaluation planning
+## P1 — Project scope and course requirements
 
-- Date: 2026-11-27
-- Prompt author: Anaïs Berkowicz
-- Assistant: ChatGPT
-- Materials supplied: three course PDFs, LAB4/LAB5/LAB6, project guidelines (two identical copies), governance policy, the Kaggle competition URL, application_train.csv, the column dictionary and a screenshot of available files.
-- Purpose: establish the project scope and consolidate the supplied requirements before implementation.
+**Participants:** Anaïs and Clémence; supplied through the shared conversation during the initial project setup.
 
-### Summary of the request
-
-Review the supplied course material, project requirements and Home Credit data; identify deliverables and propose a justified work plan.
-
-### Original prompt (French)
-
+**Exact excerpt of the original request (French):**
 ```text
-on a un projet a faire pour notre matiere machine learning. je veux que tu nous guide dans le projet en nous disant quoi faire. Le but est de faire un bon projet et de respecter les consignes. je t'envoie tout mes cours de cette matiere, les consignes du projet, ainsi que les lab qui contienne aussi des instruction sur le projet et les differents rendus. Je veux que tu lise attentivement tout les documents et que tu me dise si tu as bien tout pu lire. je t'envoie aussi le lien du kaggle du dataset qu'on a selectionne ainsi que certaines data de ce kaggle(je ne pouvait pas tout te donner c'est trop volumineux, mais je t'envoie aussi un screen des fochier disponible si tu as besoin d'autres chose demande) [https://www.kaggle.com/competitions/home-credit-default-risk](https://www.kaggle.com/competitions/home-credit-default-risk). Pour le projet je ne veux pas avoir a te demander quoi faire je veux que ce soit toi qui me dise directmeent quoi faire sans ne rien oublier. Si il faut faire des choses en plus dit le, si tu as besoin de plus d'information, de screen shot ou autres dis le sans que j'ai besoin de te le demander. En gros je veux que tu sois indépendant et pas que tu attende mon approbation, mes questions ou autre tu dois etre entreprenant.
+Le but est de faire un bon projet et de respecter les consignes.
 ```
 
-### Material context and subsequent decisions
+**Reformulated English summary:** Establish the project scope and an experimental plan consistent with the course requirements and the supplied Home Credit data.
 
-Anaïs identified the team as Anaïs Berkowicz and Clémence Morin, reported that no implementation or submission had been made, and specified VS Code as the working environment. She subsequently confirmed the proposed research question.
+**Assessment of the original request:** the excerpt sets the objective but does not itself specify the data schema, validation boundaries or statistical assumptions. It must not be presented as a fully constrained technical prompt.
 
-### AI output used or proposed
+**Safeguards implemented subsequently:** identify TARGET and SK_ID_CURR; reserve the internal final test; record source fingerprints and partition IDs; keep learned transformations inside training folds. These safeguards were developed in the assisted workflow rather than quoted as instructions contained in this excerpt.
 
-- Synthesis of the supplied documents and differences between requirements.
-- Raw-data structural checks, including row/column counts, class distribution, missingness and the special DAYS_EMPLOYED value.
-- Proposed logistic baseline, internal final holdout, stratified CV, metrics, model sequence and module allocation.
-- Draft English milestone 1 specification, working guide and starter repository files.
+**Evidence:** notebooks 01–02, split checks and the data-quality records.
 
-### Human checks and decision status at the initial planning stage
+## P2 — Preserve the team's measured visual evidence
 
-- Research question: confirmed by Anaïs.
-- Local setup: Anaïs reports that Git works and the supplied CSV files are stored in data/raw. The first commit is not yet confirmed.
-- Independent reproduction of dataset checks: pending.
-- Review of the specification by both students: pending.
-- Exact Moodle submission rules and adaptation of four-person governance wording to the two-person team: to verify.
-- Proposed CatBoost outside-course eligibility: to verify against all teaching actually received.
-- No predictive scores were produced; no models have been trained.
+**Participants:** both authors; request supplied through the shared conversation.
 
-### Setup assistance (not counted as a separate critical scientific interaction)
-
-ChatGPT prepared the starter folder, the governance documents, a .gitignore excluding datasets, and VS Code/Git instructions. Anaïs requested simpler commit titles, such as "premier commit", "donnees" and "modele regression".
-
-### Future entries
-
-For each actual high-stakes prompt, record the exact text, author, schema/context, constraints, output used, checks really performed, decision and affected file/commit. Topics may include preprocessing leakage, feature engineering, metric choice and model tuning. Entries must describe real interactions rather than hypothetical prompts.
-
-
-## Interaction 2 - Start development EDA and the baseline
-
-- Date: 2026-11-27
-- Prompt author: Anaïs Berkowicz
-- Exact user message: "ok c'est bon on peut continuer les etapes suivantes"
-- Additional environment information supplied by Anaïs: `py --version` reports Python 3.13.7, while `python --version` invokes the Microsoft Store alias.
-
-### Constraints carried forward from the project plan
-
-These technical constraints were proposed by the assistant from the supplied requirements and existing project plan; they were not stated verbatim in the short continuation prompt:
-
-- Reserve the final internal test before target-guided EDA and modelling.
-- Use a constant reference and logistic baseline on the same five stratified development folds.
-- Learn preprocessing within each training fold.
-- Use ROC-AUC/AP from probabilities; class metrics initially use threshold 0.5.
-- Stop rather than suppress convergence failures.
-- Keep personal application identifiers and individual predictions outside the Git repository.
-
-### Outputs provided
-
-- Notebook 01 for source checks, data dictionary, reproducible split, development EDA and row-wise cleaning.
-- Notebook 02 for the two references, fold checks, development CV scores and diagnostic curves.
-- Shared fixed cleaning function and pinned direct dependencies.
-- Windows/VS Code instructions using the working `py` launcher.
-
-### Verification status
-
-Reference execution and resulting aggregate metrics are recorded in `results/`. Code cells are executed sequentially in Python and notebook JSON is validated; interactive Jupyter transport is restricted in the reference environment. Windows/Python 3.13 wheel availability for the pinned direct packages is checked. Anaïs has subsequently completed local notebook execution; the results are recorded below. Anaïs subsequently clarified that Clémence participates alongside her throughout the session, works on understanding the data and verifies the documents on her side. This records shared work on Anaïs's report, without inventing separate execution logs, code authorship or independent discovery of A1.
-
-One actual visualisation flaw was detected in the initial AI draft: histogram groups were assigned independently computed bin boundaries. See A1 in AI_AUDIT.md for the original code, correction and verification. This is an AI-assisted finding, not a claim that a student already found and explained it independently.
-
-### Reference execution result for interaction 2
-
-Both notebooks passed sequential code-cell execution and notebook-format validation. On the five development folds, logistic ROC-AUC was 0.745452 (fold SD 0.003260), versus 0.500000 for the constant reference. Logistic AP was 0.220533 versus 0.080729. These are reference development results, not final-test or independently reproduced student results. See `results/Baseline_Notes.md` and the score CSVs.
-
-## Follow-up to interaction 2 - Local reproduction and interpretation
-
-- Date: 2026-11-27.
-- User providing execution evidence: Anaïs Berkowicz.
-- Context: sequential execution of the supplied notebooks in VS Code; correction of a duplicated project-path selection before baseline loading.
-- This is a continuation of interaction 2, not an additional critical model-design prompt. The supplied code remains AI-assisted.
-
-### Actual user messages and outputs
-
-The following are verbatim excerpts from the current conversation:
-
+**Exact excerpt of the original request (French):**
 ```text
-j'ai reouvert le 02 baseline et relancer la premiere cellule et ca m'a donne ca Project: Home credit ml
+pour les graphes mis dans le rendu je prefererais que ca soit des graphes qui viennent de moi plutot
 ```
 
+**Reformulated English summary:** Use graphs produced by our own notebook execution in the report, so that the visual evidence matches the measured results.
+
+**Constraint and verification:** preserve the exported PNG bytes and distinguish development-only figures from independent final-test evidence. Shared histogram bins and curve aggregation require separate analytical checks; provenance alone does not establish statistical correctness.
+
+**Evidence:** original exports in results/figures and results/step3/figures; unchanged-source checks in results/verification.json.
+
+## P3 — Reproduce the third notebook before publication
+
+**Participant supplying the original request:** Clémence, explicitly identified in the conversation. The project decisions remain shared.
+
+**Exact excerpt of the original request (French):**
 ```text
-Development applications: 246,008; inputs: 120
+je le lancerais et je ferais les tests avec toi, si c'est concluant on l'enverra sur github
 ```
 
+**Reformulated English summary:** Execute notebook 03 on Clémence's machine, inspect the measured comparisons together and publish only after checking the run.
+
+**Assessment and subsequent safeguards:** the original message requests testing but does not state its exact statistical design. The implemented test uses four configurations and the same five development folds, no final refit, no final-test selection, and a repeated-baseline comparison. These details are recorded as implemented safeguards, not fabricated verbatim student instructions.
+
+**Outcome:** 20 fits completed; repeated C=1 fold AUCs agree exactly. The C=0.1 gain is small and does not establish statistical superiority. Evidence is retained in notebook 03 and its candidate/environment files.
+
+## P4 — Audit compliance against the supplied policy
+
+**Participants:** shared project session, milestone-3 documentation review.
+
+**Exact original request (French):**
 ```text
-All five folds completed; the internal final test remains unopened.
+ok dot nous a rappelé ca, il faudrait qu'on modifie, d'ailleurs je veux bien que tu verifie en ce qui concerne les autres regles si tout est ok
 ```
 
-### Local checks and observed results
+**Reformulated English summary:** Recheck the milestone-3 package against the Project Brief & Governance Policy, correct verifiable issues and distinguish completed checks from the individual evidence still needed.
 
-- The exploration output confirmed 307,511 rows, 122 columns, unique application IDs, no missing labels and no fully duplicated rows. The dictionary has 219 entries.
-- The saved split contains 246,008 development applications and 61,503 final-test applications. Baseline loading checked the input fingerprint and disjoint identifiers.
-- Development checks found 67 inputs with missing values, 41 above 50%, 44,143 employment special codes, 2 unknown gender codes and no nonpositive incomes. The maximum income is 117,000,000 in unspecified currency units; no deletion was justified solely by this value.
-- Fixed-cleaning assertions passed. Shared histogram boundaries were verified, and the regenerated age/income figures were supplied. This is local reproduction of AI-assisted correction A1, not independent student discovery.
-- Five-fold development CV completed with no convergence failure. The displayed mean logistic ROC-AUC is 0.7455 (SD 0.0033), AP 0.2205 (SD 0.0055), precision 0.4586 and recall 0.0117 at threshold 0.5. The constant reference has ROC-AUC 0.5000 and AP 0.0807. Displayed summaries are rounded; generated CSVs retain the recorded numerical precision.
-- The pooled OOF confusion matrix is TN=225875, FP=273, FN=19628, TP=232. A low recall at 0.5 does not contradict useful ranking scores. No operational threshold was selected or changed.
-- Recorded environment: Windows 11, Python 3.13.7; numpy 2.3.5, pandas 2.2.3, scipy 1.17.0, scikit-learn 1.8.0, matplotlib 3.10.8, threadpoolctl 3.6.0, ipykernel 7.1.0. Seed 42; five folds; threshold 0.5.
-- These are locally executed development results. The internal final test was not evaluated; no final model has been selected.
+**Scope of the review:** inspect author-level entries, actual prompt evidence, substantive error cases, code boundaries, uncertainty reporting and archive naming. Preserve the measured models, saved outputs and closed final test. Do not invent individual authorship, prompts or interval results.
 
-### Other project updates
+**Outcome:** the previous package did not establish individually authored entries; result excerpts were insufficient prompt evidence. A genuine missing validation boundary in operating_point was reproduced and a strict entry point was added. The team has now supplied the completed local 1,000-repetition conditional OOF analysis. Its six-decimal terminal summary is integrated into the report with scope limits. The two AI-assisted final-review entries were subsequently adopted in the shared session and processed as P5–P6. The actual group number remains unavailable for final naming.
 
-Anaïs approved the revised milestone 1 PDF and provided submission deadlines of 20 November, 27 November, 4 December and 11 December 2026. Actual submission is not confirmed. Repository restructuring and Git exclusions were checked; the current files are staged but the new commit and push are not yet confirmed.
+## P5 — Anaïs Berkowicz: final cleaning verification
 
-### Remaining work
+**Entry attribution:** Anaïs Berkowicz; prepared with ChatGPT drafting assistance and adopted in the team's shared session on 5 December 2026. This is a new final-review request, not a reconstruction of an earlier prompt.
 
-Both members need to explain and defend their assigned modules, record actual independent contributions and continue the real prompt/audit history. Only one substantive AI flaw is currently documented. Further controlled experiments, the bounded AutoML search and later model comparisons remain to be completed. No additional audit cases or independent discoveries are invented. Clémence's shared participation and document/data review are recorded from Anaïs's explicit clarification below.
-
-## Team-participation clarification before the commit
-
-- Date: 2026-11-27.
-- Author: Anaïs Berkowicz.
-- Original user wording (excerpt):
-
+**Approved prompt (French, exact validated wording):**
 ```text
-Ensuite par rapport a clemnce elle fait tout avec moi elle est a cote de moi et elle s'occupe aussi de bien comprendre les donnes et de verifier document les documents de son coté.
+Avant de rendre le projet, vérifie que notre nettoyage traite correctement les valeurs particulières de `DAYS_EMPLOYED` et `CODE_GENDER`. Vérifie aussi qu’appliquer le nettoyage deux fois ne fait pas perdre d’information. S’il y a un problème, explique-le avec un petit exemple et teste la correction. Conserve les données d’origine, les entraînements déjà terminés et le test final à part.
 ```
 
-Anaïs reports that Clémence is present, works jointly throughout the session, helps understand the data and checks the documents on her side. CONTRIBUTIONS.md records these real shared activities. This clarification is a contribution update, not an additional critical scientific interaction and not evidence of an independent student discovery of the histogram flaw. No separate execution, original code authorship or completed individual oral assessment is claimed.
+**English summary:** Check fixed special-code handling and preservation of the employment indicator under repeated cleaning; demonstrate and test corrections while preserving the original data, completed fits and reserved final test.
+
+**Response and verification:** the reproducible synthetic example [365243, -100, NaN] confirms the original flag changes from [1,0,0] after one pass to [0,0,0] after two. The guarded cleaner retains [1,0,0], matches raw first-pass behaviour and leaves input data unchanged. The test also checks the unknown-gender replacement and rejects inconsistent existing indicators. The audit script was rerun during the final AI-assisted review; no separate student test execution is inferred from this review.
+
+**Decision and evidence:** retain the raw-input/one-cleaning-pass training path and preserve the executed helper source/checkpoints. The guarded alternative is documented for future reuse of prepared data. See audit A5, check_cleaning_reuse.py and results/policy_review/approved_prompt_review.json. Data-dependent imputation remains within training folds.
+
+## P6 — Clémence Morin: final metric and uncertainty verification
+
+**Entry attribution:** Clémence Morin; prepared with ChatGPT drafting assistance and adopted in the team's shared session on 5 December 2026. This is a new final-review request; the original discovery and execution evidence remain separately identified.
+
+**Approved prompt (French, exact validated wording):**
+```text
+Avant de finaliser le rapport, vérifie que les calculs de précision et de rappel correspondent bien à nos matrices de confusion. Vérifie aussi que les fonctions refusent des données incorrectes, par exemple des probabilités inférieures à 0 ou supérieures à 1. Explique simplement les erreurs trouvées, leurs corrections et les limites des intervalles calculés, sans refaire les entraînements ni utiliser le test final.
+```
+
+**English summary:** Reconcile threshold metrics with confusion counts, reject invalid metric inputs, and explain the corrections and conditional interval limits without new fits or final-test use.
+
+**Response and verification:** the legacy metric helper accepts probabilities outside [0,1] and incorrect target/array formats; a two-dimensional example produces accuracy 2.0. The strict wrapper rejects these inputs and matches scikit-learn and the original valid-input results over 245 fixture checks. The final review also reconciled all supplied threshold-table metrics with their confusion counts and recomputed means/sample SDs from the five fold records.
+
+**Decision and evidence:** use the strict wrapper for independent metric reuse and the conditional uncertainty entry point. The current OOF loader already validates the original measured predictions, so the invalid-input example is not evidence that the measured scores are wrong. Mean-fold AP (0.242181) and pooled AP (0.241647) are labelled separately. The 1,000-repetition intervals hold the models, candidate, threshold and strata fixed; they omit refitting, split variation, overlapping-training dependence and selection optimism. See audit A6 and results/policy_review/approved_prompt_review.json. No model was refitted and no final-test data were evaluated.

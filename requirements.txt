@@ -1,5 +1,5 @@
-# Analysis versions checked in the reference execution environment.
-# Reference Python: 3.12.14; the student's reported Python is 3.13.7.
+# Recorded team execution: Windows 11, Python 3.13.7.
+# Pinned direct dependencies for notebooks 01–05.
 numpy==2.3.5
 pandas==2.2.3
 scipy==1.17.0
@@ -7,3 +7,4 @@ scikit-learn==1.8.0
 matplotlib==3.10.8
 threadpoolctl==3.6.0
 ipykernel==7.1.0
+catboost==1.2.10

@@ -1,0 +1,295 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=20mm,top=21mm,bottom=20mm,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,booktabs,tabularx,array,graphicx,xcolor,caption,fancyhdr,enumitem}
+\usepackage[breaklinks=true,colorlinks=true,linkcolor=navy,urlcolor=navy,citecolor=navy]{hyperref}
+\definecolor{navy}{HTML}{213E56}
+\definecolor{pale}{HTML}{EDF3F7}
+\definecolor{grey}{HTML}{55616B}
+\graphicspath{{../results/step3/figures/}}
+\hypersetup{pdftitle={Home Credit - Milestone 3: Model Development and Experiments},pdfauthor={Anaïs Berkowicz and Clémence Morin}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{grey}Home Credit · Model development and experiments}
+\fancyhead[R]{\small\color{grey}Milestone 3}
+\fancyfoot[L]{\small\color{grey}Anaïs Berkowicz · Clémence Morin}
+\fancyfoot[R]{\small\color{grey}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist[itemize]{leftmargin=15pt,itemsep=3pt,topsep=3pt}
+\setlist[enumerate]{leftmargin=18pt,itemsep=4pt,topsep=3pt}
+\captionsetup{font=small,labelfont=bf,skip=5pt}
+\newcommand{\topic}[1]{\vspace{3pt}{\large\bfseries\color{navy}#1}\par\vspace{2pt}}
+\newcommand{\subtopic}[1]{\vspace{3pt}{\bfseries\color{navy}#1}\par}
+\newcommand{\highlight}[1]{\begin{center}\fcolorbox{pale}{pale}{\parbox{0.94\linewidth}{\vspace{5pt}#1\vspace{5pt}}}\end{center}}
+\newcommand{\figcap}[1]{\captionof{figure}{#1}}
+\begin{document}
+\thispagestyle{fancy}
+{\small\color{grey}ESILV A4 · Machine Learning · 2026--2027}\par
+\vspace{5pt}
+{\LARGE\bfseries\color{navy}Home Credit: predicting\par payment difficulties}\par
+\vspace{5pt}
+{\large Milestone 3 — Model development and experiments}\par
+\textbf{Anaïs Berkowicz and Clémence Morin}\par
+Prepared 5 December 2026 · Submission due Sunday 6 December 2026
+
+\topic{1. Research question and current scope}
+Can application-date information rank applicants by the probability of payment difficulties, and how do model choice and the classification threshold affect detection and the number of alerts?
+
+We extend our logistic baseline using the labelled Home Credit application table. The target is \(Y=1\) for payment difficulties under the dataset definition. We study classification and risk ranking; we do not estimate credit losses or validate a loan-approval policy. Only the application table is used: historical-table joins are outside this experiment.
+
+We met and carried out this stage together, including notebook execution, comparison of the results and report preparation. The work adds eight complete pipelines and two fixed probability-voting combinations to the earlier preparation and bounded search. CatBoost, which was not covered in our course or TDs, is the outside-course algorithm studied with a scientific reference.
+
+\highlight{\textbf{Main development finding.} Depth-6 CatBoost leads the tested pipelines with mean five-fold ROC-AUC \textbf{0.759378} and average precision \textbf{0.242181}. Equal-weight voting does not improve the observed leading scores. An illustrative 65\%-recall threshold identifies 12,909 positive cases but also generates 60,033 false alerts.}
+
+\subtopic{Data and evaluation boundary}
+\begin{tabularx}{\linewidth}{@{}Xr@{}}
+\toprule
+Original labelled applications / columns & 307,511 / 122\\
+Original predictors after excluding ID and target & 120\\
+Development applications / positive applications & 246,008 / 19,860\\
+Development positive prevalence & 8.0729\%\\
+Reserved internal final-test applications & 61,503\\
+\bottomrule
+\end{tabularx}
+
+The 80/20 split is stratified with seed 42. The unlabelled Kaggle competition test file is separate from this internal final-test partition. The latter remains excluded from the model comparisons and has not been evaluated. All performance figures in this report are \textbf{development results}.
+
+The five notebooks contain saved local execution outputs. Notebooks 04 and 05 provide this milestone's main evidence; the report uses their original exported figures. Code and documentation were prepared with disclosed ChatGPT assistance and remain our responsibility.
+
+\newpage
+\topic{2. Controlled experimental design}
+All eight candidates use the same five shuffled stratified development folds (seed 42). Each application receives one out-of-fold (OOF) probability from a model fitted without its fold. Repeating the original logistic configuration reproduces all five baseline AUC scores exactly.
+
+\subtopic{Fixed cleaning and engineered features}
+The raw source fingerprint and saved partition IDs are checked before loading development rows. The fixed cleaner replaces the special employment value \texttt{365243} with missing data and retains an indicator. Unknown gender values (\texttt{XNA}) become missing. Ordinary negative date offsets are retained. The development subset contains 44,143 special employment codes and two unknown gender codes. Missing values affect 67 original predictors; 41 exceed 50\% missingness.
+
+Eight fixed, row-wise features are added in the enriched experiments:
+
+\begin{tabularx}{\linewidth}{@{}p{0.41\linewidth}X@{}}
+\toprule
+Features & Construction\\
+\midrule
+Missing-input count; age in years & Missing count after fixed cleaning; \(-\texttt{DAYS\_BIRTH}/365.25\)\\
+Income/credit; annuity/income; credit/annuity & Ratios defined only for positive denominators\\
+Employment duration/age & \((-\texttt{DAYS\_EMPLOYED})/(-\texttt{DAYS\_BIRTH})\)\\
+External-score mean; missing count & Available row-wise values among the three external scores\\
+\bottomrule
+\end{tabularx}
+These features do not estimate statistics across applicants and use no target values. Their usefulness is assessed by development ablations, not assumed in advance.
+
+\subtopic{Preprocessing and configuration budget}
+For logistic pipelines, training-fold numeric medians and standardisation are followed by categorical missing markers and one-hot encoding with unknown-category handling. Forests use median imputation and one-hot encoding without scaling. CatBoost retains numerical NaNs and receives categorical values as strings with an explicit missing marker.
+
+\begin{tabularx}{\linewidth}{@{}p{0.32\linewidth}X@{}}
+\toprule
+Configuration(s) & Controlled change or fixed specification\\
+\midrule
+Logistic reference & L2; \(C=1\); \texttt{liblinear}; at most 1,000 iterations\\
+Logistic + features & Same estimator, with the eight engineered inputs\\
+Logistic + selection & Enriched inputs; fold-fitted L1 coefficient ranking, \(C=0.05\); retain at most 100 encoded fields\\
+Logistic + weighting & Enriched inputs; balanced class weights\\
+Forest depths 12 and 18 & 100 trees; minimum leaf size 50; square-root feature sampling\\
+CatBoost depths 4 and 6 & 250 iterations; learning rate 0.05; leaf L2 penalty 5; Plain boosting\\
+\bottomrule
+\end{tabularx}
+
+Learned preprocessing and selection remain \textbf{inside each training fold}. L1 ranking is not a guarantee of selecting only nonzero coefficients or statistically significant variables. The experiment is a manual \texttt{ParameterGrid} evaluation with checkpoints: eight configurations \(\times\) five folds = \textbf{40 fits}. Notebook 03 used \texttt{GridSearchCV}; notebook 04 implements the fold loop explicitly.
+
+\newpage
+\topic{3. Model rationale and outside-course algorithm}
+\subtopic{Linear reference, bagging and bias--variance diagnostics}
+The logistic model estimates a score linear in the encoded features,
+\[
+ \hat p(x)=\sigma(\beta_0+x^\top\beta),\qquad
+ \sigma(z)=\frac{1}{1+e^{-z}}.
+\]
+Regularisation controls coefficient complexity; the engineered ratios add specific nonlinear relationships to this linear score. Balanced weighting changes the training objective, so the resulting probabilities should be checked against the actual, unweighted prevalence.
+
+Random Forest combines trees fitted to bootstrap samples with feature subsampling. Averaging reduces the dependence on an individual tree, but does not guarantee better generalisation than a simpler model. Depth and minimum leaf size constrain complexity. We compare training and validation AUC together: a large positive gap is an overfitting diagnostic, while a small gap alone is not proof of robustness.
+
+\subtopic{CatBoost: scientific basis and implemented variant}
+CatBoost is a gradient-boosted tree method designed for mixed numerical and categorical data. Prokhorenkova et al.\ [1] explain ordered target statistics: a training example's category statistic is computed from preceding examples in a random ordering, limiting direct use of its own label. The paper distinguishes \emph{Ordered} and \emph{Plain} boosting; Plain uses standard gradient boosting with ordered categorical statistics. Our implementation explicitly uses \textbf{Plain}, not Ordered boosting.
+
+For binary classification, the additive score and its probability can be written as
+\[
+ F_T(x)=F_0(x)+\eta\sum_{t=1}^{T}h_t(x),\qquad
+ \hat p(x)=\sigma(F_T(x)),
+\]
+with trees added sequentially to improve the training objective. The binary log-loss objective is
+\[
+ \mathcal L=-\frac1n\sum_{i=1}^{n}
+ \left[y_i\log\hat p_i+(1-y_i)\log(1-\hat p_i)\right].
+\]
+Unlike a forest, boosting adds trees sequentially rather than simply averaging independently trained trees. Our depth grid is deliberately small. The fit uses 250 iterations, a learning rate of 0.05, two CPU threads and seed 42; no validation-fold labels are supplied for early stopping. The official parameter documentation identifies the implemented settings [2].
+
+CatBoost is relevant here because the application table combines missing numerical inputs and nominal categories. It can represent interactions beyond the logistic score while retaining a bounded CPU budget. This is a practical implementation and comparison inspired by the paper, not a replication of all its experiments or a custom reimplementation of its algorithm.
+
+\subtopic{Measures and comparison limits}
+ROC-AUC is the primary ranking criterion; average precision (AP) complements it under class imbalance. AP is not trapezoidal PR-AUC. Precision and recall describe the chosen threshold, while the Brier score measures probability quality:
+\[
+ \mathrm{Brier}=\frac1n\sum_{i=1}^{n}(\hat p_i-y_i)^2.
+\]
+The candidates use different feature representations; the results compare \emph{complete pipelines}. They do not isolate an estimator-only effect. Selection among configurations on the same folds introduces selection optimism.
+
+\newpage
+\topic{4. Standalone pipeline results}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.4pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Pipeline & ROC-AUC $\pm$ SD & AP & Recall & Brier & AUC gap & Fit (s)\\
+\midrule
+CatBoost, depth 6 & 0.7594 $\pm$ 0.0011 & 0.2422 & 0.0099 & 0.0679 & 0.0109 & 253.1 \\
+CatBoost, depth 4 & 0.7563 $\pm$ 0.0014 & 0.2390 & 0.0077 & 0.0680 & 0.0045 & 167.7 \\
+Logistic + selection & 0.7486 $\pm$ 0.0034 & 0.2278 & 0.0109 & 0.0685 & 0.0026 & 248.8 \\
+Logistic + weighting & 0.7486 $\pm$ 0.0033 & 0.2253 & 0.6792 & 0.2025 & 0.0043 & 169.8 \\
+Logistic + features & 0.7486 $\pm$ 0.0032 & 0.2272 & 0.0112 & 0.0685 & 0.0038 & 84.9 \\
+Random Forest, depth 18 & 0.7471 $\pm$ 0.0025 & 0.2274 & 0.0000 & 0.0690 & 0.1013 & 407.6 \\
+Logistic reference & 0.7454 $\pm$ 0.0033 & 0.2205 & 0.0117 & 0.0688 & 0.0038 & 61.4 \\
+Random Forest, depth 12 & 0.7448 $\pm$ 0.0031 & 0.2263 & 0.0000 & 0.0693 & 0.0633 & 247.3 \\
+\bottomrule
+\end{tabular}
+\end{center}
+{\small All entries are five-fold means; SD is the sample fold standard deviation. Recall uses threshold 0.5. AUC gap = mean training AUC minus mean validation AUC. Fit durations exclude prediction.}
+
+\begin{center}
+\includegraphics[width=\linewidth]{model_comparison.png}
+\figcap{Original notebook-04 export. Points are mean development AUCs; bars show fold SD, not confidence intervals. The horizontal axis is zoomed.}
+\end{center}
+
+\textbf{Feature engineering helps the linear reference modestly.} The enriched pipeline improves AUC from 0.7454 to 0.7486 and AP from 0.2205 to 0.2272. Selection retains essentially the same AUC and slightly changes AP, while mean fit time increases from 84.9 to 248.8 seconds. These small differences do not demonstrate a reliable selection benefit.
+
+\textbf{Greater forest depth increases overfitting.} Depth 18 has training AUC 0.8485 versus validation AUC 0.7471, a gap of 0.1013. It improves on depth 12 but does not exceed the enriched logistic model's validation AUC. Both forest models predict no positives at threshold 0.5; their continuous probabilities still carry ranking information.
+
+\textbf{CatBoost depth 6 leads this comparison.} Its AUC is 0.01393 above the logistic reference, with AP 0.2422 and Brier 0.0679. Its training--validation AUC gap is 0.0109. The low fold SD describes these particular folds; neither this SD nor the observed lead establishes independent statistical superiority.
+
+The recorded 40 fit durations total about \textbf{2 h 17 min}, excluding smoke checks, prediction, interruptions and other overhead. Checkpoints allowed compatible completed folds to be reused. This total is not an end-to-end wall-clock measurement.
+
+\newpage
+\topic{5. Equal-weight soft-voting comparisons}
+Notebook 05 verifies common application IDs, targets, fold assignments, source fingerprints and original fold metrics before combining the saved OOF probabilities. It performs \textbf{zero new model fits}. Each component excludes the same validation fold from its training set.
+
+For application \(i\), the two fixed soft-voting scores are
+\begin{align*}
+ \hat p_i^{\mathrm{LC}}&=\tfrac12\left(\hat p_i^{\mathrm{LR+features}}+\hat p_i^{\mathrm{Cat6}}\right),\\
+ \hat p_i^{\mathrm{LFC}}&=\tfrac13\left(\hat p_i^{\mathrm{LR+features}}+\hat p_i^{\mathrm{RF18}}+\hat p_i^{\mathrm{Cat6}}\right).
+\end{align*}
+These implement equal-weight probability voting [3]. We do not fit ensemble weights or a stacking model. Components were chosen after the earlier development comparison; this still entails development selection.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Pipeline & Mean ROC-AUC $\pm$ SD & Mean AP & Mean Brier\\
+\midrule
+CatBoost, depth 6 & 0.7594 $\pm$ 0.0011 & 0.2422 & 0.0679 \\
+Logistic--CatBoost vote & 0.7573 $\pm$ 0.0017 & 0.2397 & 0.0680 \\
+Logistic--Forest--CatBoost vote & 0.7568 $\pm$ 0.0018 & 0.2391 & 0.0681 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{center}
+\includegraphics[width=0.87\linewidth,trim=0 0 6in 0,clip]{ensemble_oof_curves.png}
+\figcap{Pooled development OOF ROC curves. Left panel of the unchanged notebook-05 export, enlarged for readability. Legend AUCs are pooled OOF values, whereas the table uses mean fold AUCs.}
+\end{center}
+
+Neither ensemble improves the observed AUC, AP or Brier score over depth-6 CatBoost. Diversity of model families does not ensure a gain from averaging: weaker components can dilute useful ranking. The curves are close, so their small visual separation should not be overinterpreted. The simplest leading candidate remains the single CatBoost pipeline for further review.
+
+\newpage
+\topic{6. Threshold selection and alert burden}
+At threshold 0.5, depth-6 CatBoost has pooled precision \textbf{57.31\%} but recall only \textbf{0.99\%}: it identifies 196 of 19,860 positive applications and generates 342 alerts. Weighted logistic regression reaches mean recall 67.92\% at the same numerical threshold, but this alone is not a fair comparison of detection at a similar alert burden.
+
+We therefore inspect an \textbf{illustrative 65\% pooled recall target}. It was chosen during development, not supplied as a business requirement. For each model we select the highest observed score threshold satisfying recall \(\geq0.65\); this minimises alerts among thresholds meeting that target. Ties can make recall exceed the target. Here all six models achieve 65\%.
+
+\begin{center}
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Pipeline & Threshold & Precision & Alerts & Alert share\\
+\midrule
+Logistic reference & 0.0858 & 16.53\% & 78,085 & 31.74\% \\
+Logistic + features & 0.0868 & 16.68\% & 77,384 & 31.46\% \\
+Logistic + weighting & 0.5206 & 16.77\% & 76,962 & 31.28\% \\
+CatBoost, depth 6 & 0.0891 & 17.70\% & 72,942 & 29.65\% \\
+Logistic--CatBoost vote & 0.0892 & 17.41\% & 74,136 & 30.14\% \\
+Logistic--Forest--CatBoost vote & 0.0898 & 17.38\% & 74,283 & 30.20\% \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{center}
+\includegraphics[width=0.76\linewidth,trim=6in 0 0 0,clip]{ensemble_oof_curves.png}
+\figcap{Pooled OOF precision--recall curves. Right panel of the original export; legend values are AP, not trapezoidal PR-AUC. The dashed line shows development prevalence.}
+\end{center}
+
+At matched recall, CatBoost requires \textbf{5,143 fewer alerts} than the original logistic reference. Its provisional exact threshold is \(\tau=0.08913700115305918\), stored in the proposal JSON; displayed values in the table are rounded. Precision is 17.70\%, F1 is 0.2782 and 29.65\% of development applications are flagged. The majority of alerts are false positives.
+
+The threshold is selected and described on the \emph{same} OOF outcomes. These results are descriptive and potentially optimistic: they do not guarantee 65\% recall on new applicants or establish an optimal lending decision. Financial costs, capacity constraints and independently assessed performance would be needed to justify a policy.
+
+\newpage
+\topic{7. Probability diagnostics and confusion counts}
+Reliability curves compare mean predicted probability with observed positive frequency in ten quantile bins for each model [4]. The class-weighted logistic curve shows substantial overprediction under the actual prevalence: its highest bin averages 0.794 predicted probability versus 0.259 observed positive frequency. Other curves are closer to the identity line in these bins. No recalibration has been fitted.
+
+\begin{center}
+\includegraphics[width=0.72\linewidth]{ensemble_oof_reliability.png}
+\figcap{Original notebook-05 reliability export. Different models use their own quantile bins; these descriptive curves do not prove perfect calibration.}
+\end{center}
+
+The weighted model's Brier score (0.2025) is substantially higher than CatBoost's (0.0679). Brier loss combines calibration and discrimination properties, so it should not be interpreted as a pure calibration measure [4].
+
+\begin{center}
+\includegraphics[width=\linewidth]{ensemble_operating_points.png}
+\figcap{Original notebook-05 confusion matrices for CatBoost depth 6 on development OOF predictions. The second matrix uses the development-selected threshold, not an independent evaluation.}
+\end{center}
+
+At \(\tau=0.5\): TN=226,002; FP=146; FN=19,664; TP=196. At the proposed threshold: TN=166,115; FP=60,033; FN=6,951; TP=12,909. Lowering the threshold detects more positive cases while substantially increasing false alerts. These matrices pool OOF predictions; pooled class metrics need not equal averages of fold metrics.
+
+\newpage
+\topic{8. Conditional uncertainty and final development proposal}
+The team completed 1,000 bootstrap repetitions using the saved CatBoost depth-6 OOF predictions. Applicant weights were resampled within each recorded fold and target class. The fitted models, fold sizes, prevalence, chosen candidate and threshold remained fixed. No estimator was refitted and no final-test data were loaded. The bounds are the 2.5th and 97.5th percentiles: \textbf{nominal conditional 95\% intervals}, distinct from the fold SDs reported earlier.
+
+\begin{center}
+\small
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Metric & Point estimate & Lower bound & Upper bound\\
+\midrule
+Mean fold ROC-AUC & 0.759378 & 0.755994 & 0.762977\\
+Pooled average precision & 0.241647 & 0.236604 & 0.246980\\
+Pooled Brier score & 0.067874 & 0.067660 & 0.068089\\
+Pooled precision & 0.176976 & 0.175230 & 0.178858\\
+Pooled recall & 0.650000 & 0.643050 & 0.656898\\
+Pooled alert share & 0.296503 & 0.294787 & 0.298210\\
+\bottomrule
+\end{tabular}
+\end{center}
+{\small Class metrics use the fixed threshold \(0.08913700115305918\). Values are proportions, transcribed from the team's six-decimal terminal summary. Pooled AP (0.241647) differs from mean fold AP (0.242181); both aggregations are valid but must be labelled separately.}
+
+\subtopic{Interpretation and scope}
+Conditional recall ranges from approximately 64.31\% to 65.69\%, while precision ranges from 17.52\% to 17.89\%. These are limited resampling diagnostics of the recorded development scores. They \textbf{do not include} refitting uncertainty, alternative splits, overlapping-training dependence or the optimism from selecting the candidate and threshold on these same outcomes. They do not establish an unbiased generalisation interval or statistically significant superiority over another pipeline. Correlated CV errors require particular caution [5]; independent final-test uncertainty remains separate.
+
+\subtopic{Conclusion and next evaluation}
+\textbf{CatBoost depth 6 remains the leading development proposal.} Feature engineering modestly improves the linear reference; L1 ranking gives no clear practical gain, deeper forests show larger overfitting gaps, and neither fixed vote surpasses CatBoost. A lower threshold detects more positive cases at a substantial false-alert burden.
+
+Before final evaluation, freeze the preprocessing, candidate, full-precision threshold and protocol. Fit the fixed pipeline on all development rows and evaluate the reserved final test once, with uncertainty and error analysis. Do not select settings from final-test results. Random splitting is not temporal or external validation; changing populations, subgroup performance and financial decision costs remain untested.
+
+Both authors worked together on this stage, with disclosed ChatGPT assistance. Executed notebooks, original figures, pinned dependencies and run metadata are included. The conditional analysis reuses recorded predictions; the original experiment source and saved outputs are preserved.
+
+\subtopic{References}
+{\small
+[1] L. Prokhorenkova, G. Gusev, A. Vorobev, A. V. Dorogush and A. Gulin (2018). \emph{CatBoost: unbiased boosting with categorical features}. NeurIPS 31. \href{https://proceedings.neurips.cc/paper_files/paper/2018/file/14491b756b3a51daac41c24863285549-Paper.pdf}{Original paper}.\par
+[2] CatBoost documentation. \href{https://catboost.ai/docs/en/references/training-parameters/common}{Common training parameters}, including \texttt{boosting\_type}.\par
+[3] scikit-learn 1.8 documentation. \href{https://scikit-learn.org/1.8/modules/generated/sklearn.ensemble.VotingClassifier.html}{Probability voting}.\par
+[4] scikit-learn 1.8 documentation. \href{https://scikit-learn.org/1.8/modules/calibration.html}{Probability calibration and reliability diagrams}.\par
+[5] Y. Bengio and Y. Grandvalet (2004). \emph{No Unbiased Estimator of the Variance of K-Fold Cross-Validation}. JMLR 5:1089--1105. \href{https://www.jmlr.org/papers/v5/grandvalet04a.html}{Original paper}.\par
+Dataset: Home Credit (2018), \href{https://www.kaggle.com/competitions/home-credit-default-risk/data}{Home Credit Default Risk}, Kaggle.\par
+}
+\end{document}

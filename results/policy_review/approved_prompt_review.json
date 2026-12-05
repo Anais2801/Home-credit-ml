@@ -1,0 +1,15 @@
+{
+  "date": "2026-12-05",
+  "trigger": "Team adoption of the two proposed final-verification prompts in the shared conversation",
+  "execution": "AI-assisted review environment; fixture checks are not claimed as separate student executions",
+  "cleaning_reuse_fixture_script_passed": true,
+  "metric_guardrail_fixture_checks_passed": 245,
+  "aggregate_arithmetic_and_fold_summary_checks_passed": 570,
+  "recorded_source_code_cells_and_figures_preserved": true,
+  "individual_OOF_files_available_to_reviewer": false,
+  "scope": "Synthetic robustness checks and supplied aggregate consistency; local notebook-05 OOF verification and bootstrap output retained as team execution evidence",
+  "new_model_fits": 0,
+  "final_test_evaluated": false,
+  "mean_fold_AP": 0.2421809288952533,
+  "pooled_AP": 0.2416465687148458
+}

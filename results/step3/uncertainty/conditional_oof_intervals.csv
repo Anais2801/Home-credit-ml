@@ -1,0 +1,7 @@
+metric,point,lower_95,upper_95,repetitions,scope
+mean_fold_roc_auc,0.7593784160431503,0.7559940750952067,0.7629767286296405,1000,Conditional development OOF; not final-test inference
+pooled_average_precision,0.24164656871484586,0.2366044231625701,0.24698033396723623,1000,Conditional development OOF; not final-test inference
+pooled_brier,0.06787411004558112,0.06766047256043957,0.0680886984855162,1000,Conditional development OOF; not final-test inference
+pooled_precision,0.17697622768775192,0.1752304321580221,0.17885826506235383,1000,Conditional development OOF; not final-test inference
+pooled_recall,0.65,0.6430501007049345,0.6568982880161128,1000,Conditional development OOF; not final-test inference
+pooled_alert_share,0.2965025527625118,0.29478716139312544,0.2982098143149816,1000,Conditional development OOF; not final-test inference

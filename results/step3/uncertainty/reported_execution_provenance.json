@@ -1,0 +1,15 @@
+{
+  "source": "User-supplied terminal output following the requested local command",
+  "date_received": "2026-12-05",
+  "command": ".\\.venv\\Scripts\\python.exe -m src.development_uncertainty --repetitions 1000",
+  "completion": "Progress 100/1000 through 1000/1000 and final six-metric table supplied",
+  "values_precision": "Six decimal places, transcribed from terminal display; not the original full-precision CSV",
+  "original_interval_CSV_and_environment_JSON_received": false,
+  "repetitions_reported": 1000,
+  "new_model_fits_reported": 0,
+  "final_test_loaded_reported": false,
+  "reviewer_refitted_or_recomputed_from_individual_OOF": false,
+  "candidate": "cat_depth_6",
+  "threshold_from_saved_proposal": 0.08913700115305918,
+  "scope": "Conditional development OOF diagnostics, not generalisation coverage or independent final-test inference"
+}

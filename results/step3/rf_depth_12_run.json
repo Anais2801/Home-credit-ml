@@ -1,0 +1,36 @@
+{
+  "context": {
+    "source_sha256": "52e96b895b1112e1c853f670e58372719c8441c5ed1c57ac2f7fad559d784f5f",
+    "ids_sha256": "311fdecdd2781c3301ec9043d498bdc0d008612f9a4bb8a2e604d1c54aabe3b6",
+    "target_sha256": "deca30933cf3e3e761b1f2388796a4966180901505bf968aee01d02e8bb15487",
+    "features_sha256": "e7273b89b8d84633bc90b5dce78ad1a07dc1e47e2c7cfaa163370e39d5a94bd7",
+    "rows": 246008,
+    "implementation_sha256": "cc9543d599a882e6b0e676b7307dfa77e3751bbc5ded93ea21a326c90a7fe7ca",
+    "cleaning_sha256": "21a40cc144f2c2569066a438d9abe98034be84aa4eeada4bf7b8fdbadbdcac3d",
+    "python": "3.13.7",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "packages": {
+      "numpy": "2.3.5",
+      "pandas": "2.2.3",
+      "scipy": "1.17.0",
+      "scikit-learn": "1.8.0",
+      "matplotlib": "3.10.8",
+      "threadpoolctl": "3.6.0",
+      "catboost": "1.2.10"
+    },
+    "seed": 42,
+    "folds": 5,
+    "threshold": 0.5,
+    "scope": "Development comparisons only; final test not evaluated"
+  },
+  "context_key": "3fa7890b5892337d4ca4",
+  "specification": {
+    "name": "rf_depth_12",
+    "family": "forest",
+    "enriched": true,
+    "max_depth": 12
+  },
+  "completed_folds": 5,
+  "threads": 2,
+  "final_test_evaluated": false
+}

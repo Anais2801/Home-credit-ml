@@ -1,0 +1,31 @@
+{
+  "candidate": "cat_depth_6",
+  "threshold": 0.08913700115305918,
+  "repetitions": 1000,
+  "seed": 20261205,
+  "resampling": "Multinomial applicant weights within each recorded fold and target class",
+  "interval": "2.5th and 97.5th percentiles; nominal conditional 95% intervals",
+  "fixed_prevalence_and_fold_sizes": true,
+  "new_model_fits": 0,
+  "final_test_evaluated": false,
+  "source_context_key": "3fa7890b5892337d4ca4",
+  "source_oof_sha256": {
+    "lr_reference": "ba27e07758be1584dee241310c335f22f2e7bb8d68f33d09c9b2f06dc9da02a0",
+    "lr_features": "e9b12ec5584ba41195b4050abf0757f8fa77bfd223ff18159a4b8c2b8e8b2072",
+    "lr_selected": "e51b44e4065e20486c1c1ba17d5d9330f3ca686e7396bf609f5ae69644378342",
+    "lr_balanced": "2322bfbd3d304e8a78dfb5ce0761bc1b2d8ceebffba71faa2cc8db1d11ad7965",
+    "rf_depth_12": "a3a5fbb50ae86f11f418380c11ca190399ac12b390d37b78b7d206cb1ab80500",
+    "rf_depth_18": "9d3cd9f1224275cc7e850001a2bbba65ada1ba8652b1a420393d0e727da5f815",
+    "cat_depth_4": "04664dca2034498303966e685646f44eccd50fe26415f28b0dae05f5ee301a2c",
+    "cat_depth_6": "5729b58be59624a05c27f7173b83aa4ac9d0bf0d4a224d561a70654986607085"
+  },
+  "implementation_sha256": "2d330da89bc993ebb1f8e0f99650ebddb23e48f0a9bfe61fea41becd2db19f0b",
+  "python": "3.13.7",
+  "limitations": [
+    "Conditions on the already-trained cross-validation models and fixed OOF scores",
+    "Does not capture training-set, fold-assignment or model-selection uncertainty",
+    "Does not correct selection/description of the threshold on the same OOF outcomes",
+    "Dependent OOF predictions prevent a universal generalisation-coverage claim",
+    "Not a substitute for independent final-test uncertainty after freezing choices"
+  ]
+}

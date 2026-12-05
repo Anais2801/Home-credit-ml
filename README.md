@@ -1,50 +1,54 @@
-# Home Credit - Machine Learning
+# Home Credit: payment-difficulty classification
 
-Anaïs Berkowicz (Anais2801) and Clémence Morin - ESILV 2026.
+**Anaïs Berkowicz and Clémence Morin — ESILV A4, Machine Learning, 2026–2027**
 
-## Question
+## Milestone 3 status
 
-Can machine learning improve the detection of applicants with payment difficulties compared with a logistic regression baseline, while maintaining a useful precision-recall trade-off?
+The authors met and worked together on notebook execution, model comparison, interpretation and report preparation for this stage. Five notebooks contain saved execution outputs; the eight milestone-3 configurations completed all 40 development fits. The depth-6 CatBoost pipeline leads the tested candidates with mean five-fold ROC-AUC **0.759378** and AP **0.242181**. Two equal-weight soft-voting combinations did not improve these observed scores.
 
-## Start here in VS Code (Windows)
+The development-selected CatBoost threshold **0.08913700115305918** reaches 65% pooled development recall with 17.70% precision and 72,942 alerts (29.65%). This is a provisional illustrative operating point, not a validated lending policy. The 61,503-application internal final test has not been evaluated. These development comparisons include selection optimism.
 
-The team reported that `py --version` finds Python 3.13.7; `python` invokes the Microsoft Store alias. Create the project environment using the working launcher. Run all commands from the project root, which contains `requirements.txt`.
+The English report is `report/Rendu3_Berkowicz_Morin.pdf`; its LaTeX source is included. Milestone-1 and milestone-2 reports are retained as historical deliverables. The team confirmed the milestone-3 submission date as **Sunday 6 December 2026**; this replaces the earlier inferred 11 December date. The group number is not yet available. The final presentation is planned for 11 December; any separate final-upload cutoff must be checked with the teacher.
 
-```powershell
-py -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-```
+## Reproduce the workflow
 
-There is no need to activate a PowerShell script. Install the Microsoft Python and Jupyter extensions in VS Code. Open `notebooks/01_exploration.ipynb`, choose **Select Kernel > Python Environments > .venv**, and run cells in order. Then open `02_baseline.ipynb` with the same kernel.
+1. Open this repository root in VS Code. Use Python **3.13.7**; create and select a local virtual environment.
+2. Install the pinned packages: `python -m pip install -r requirements.txt`.
+3. Obtain `application_train.csv` and `HomeCredit_columns_description.csv` from the [Home Credit Default Risk dataset](https://www.kaggle.com/competitions/home-credit-default-risk/data). Place the original files in `data/raw/`. Do not edit the source CSV in a spreadsheet.
+4. Run notebooks **01 → 02 → 03 → 04 → 05** in order. Select the same Python environment as their kernel. Save the notebooks after execution.
+5. Notebook 01 creates the split manifest, IDs and row-cleaned development export locally. The training notebooks use raw development rows and apply fixed cleaning once. Do not feed the already-cleaned export into the original cleaning pipeline; audit A5 documents this re-use hazard.
+6. Notebook 04 performs eight configurations × five folds. Completed fold checkpoints are local under `data/processed/step3_cache/`. A partially computed fold must restart; an already completed compatible fold can be reused. Context checks cover the data, executed source, settings and environment.
+7. Notebook 05 requires those local OOF files and validates their IDs, folds and recorded metrics. A Git clone or this delivery archive alone does not include them. Restore your own matching local cache or complete notebook 04 before rerunning 05.
 
-## Inputs and outputs
+Data, identifiers, individual predictions and checkpoints are excluded from Git and this archive. Saved aggregate CSVs, figures, run metadata and executed notebook outputs remain available for inspection. Keep your existing local `data/` and `.venv/` when applying the update.
 
-Place these unmodified files in `data/raw/` on each computer:
+## Repository map
 
-- application_train.csv
-- HomeCredit_columns_description.csv
+| Location | Content |
+| --- | --- |
+| `notebooks/01_exploration.ipynb` | Data validation, fixed cleaning, development exploration and reserved split |
+| `notebooks/02_baseline.ipynb` | Constant reference and unweighted logistic baseline |
+| `notebooks/03_automl_v01.ipynb` | Four-configuration bounded GridSearchCV; no final refit |
+| `notebooks/04_model_development.ipynb` | Feature ablations, selection, weighting, Random Forest and CatBoost |
+| `notebooks/05_ensemble_evaluation.ipynb` | Verified OOF soft voting, thresholds and probability diagnostics; no fits |
+| `src/` | Exact helper source used by the recorded experiments |
+| `results/step3/` | Per-fold and aggregate model results plus original exported figures |
+| `results/step3/evaluation/` | Ensemble, threshold, reliability and provisional-proposal records |
+| `report/` | Reports 1–3 and milestone-3 LaTeX source |
+| `ai_governance/` | Contributions, technical interaction summaries and evidence-based audits |
 
-The notebooks create:
+## Validation and limitations
 
-- `data/splits/`: deterministic development/final-test identifiers and a source fingerprint.
-- `data/processed/`: individual out-of-fold predictions.
-- `results/`: aggregate development statistics, five-fold CV metrics, environment information and figures.
+The review checked all 36 saved code cells across five notebooks: every cell has an execution count and no saved error. Aggregate arithmetic, fold correspondence and source fingerprints agree across recorded files (813 consistency checks). This archive does not contain individual OOF files; their values were checked by the team's locally executed notebook 05, not independently recomputed from missing data during packaging.
 
-Raw data, split IDs and individual predictions remain local and are excluded from Git. Aggregate results are tracked. The final internal test is reserved, not evaluated by these notebooks. `application_test.csv` from Kaggle is a separate unlabelled file for later predictions.
+The documentation update preserves every executed code cell and saved output, the three executed helper files byte-for-byte, and all supplied PNG figures. It does not fit a model or evaluate the final test. The additional audit script reproduces a cleaning re-use pitfall on explicitly synthetic rows; it does not alter the recorded pipeline.
 
-## Notebook contents
+All reported model scores are development results. Fold SDs are not confidence intervals. The recall target was chosen during development and has no supplied business-cost justification. Cross-validation is stratified, not temporal; performance across future applicants, institutions and demographic groups has not been established.
 
-1. `01_exploration.ipynb`: validate the input, read the dictionary, reserve a stratified 20% final test, explore the remaining 80%, check special values and explain the initial cleaning rules.
-2. `02_baseline.ipynb`: compare the constant reference and an unweighted logistic regression on the same five development folds. Median imputation, scaling and encoding are fitted separately inside each training fold. Class metrics initially use threshold 0.5.
+AI-assisted implementation and documentation are disclosed in `ai_governance/`. The revised log distinguishes genuine request excerpts from summaries. It includes the two AI-assisted final-review formulations adopted in the shared session and their attributed audit explanations, preserving the team's shared work and the true review scope.
 
-`src/preprocessing.py` contains fixed row-wise cleaning rules shared by the two notebooks. These rules do not learn statistics from other rows.
+## Completed conditional uncertainty supplement
 
-## Reproducibility
+The team supplied the successful local 1,000-repetition terminal output. Mean-fold AUC is 0.759378 with nominal conditional bounds [0.755994, 0.762977]. At the fixed proposed threshold, pooled recall is 0.650000 with bounds [0.643050, 0.656898], and precision is 0.176976 with bounds [0.175230, 0.178858]. These are conditional development diagnostics, excluding refitting, alternative splits, dependent training and post-selection uncertainty; they are not final-test intervals. Pooled AP 0.241647 differs from mean-fold AP 0.242181. The updated report includes all six metrics.
 
-`requirements.txt` pins the direct analysis dependencies and notebook kernel package. The reference execution uses Python 3.12.14; the student's reported environment is Windows/Python 3.13.7. Reproduce locally before submission and retain the generated environment record. Do not claim a Windows run until it has actually succeeded.
-
-## Progress and human review
-
-AI-assisted code, explanations and reference outputs are provided. Students should run, inspect and explain the code, then update their actual contributions. See `ai_governance/` for recorded interactions and review status. Reference results are not independently reproduced team results.
-
-The next experiments are class weighting, development-only threshold selection, missingness indicators, feature selection within CV, small hyperparameter searches, tree/ensemble comparisons and then historical features. No final model has been selected.
+The included results/step3/uncertainty/conditional_oof_intervals_reported.csv transcribes the six-decimal terminal display. The original full-precision conditional_oof_intervals.csv and environment JSON remain on the execution computer and were not supplied to the review. Their provenance is recorded explicitly; they are not reconstructed as original execution files. No further bootstrap run is needed to reproduce the already supplied output.

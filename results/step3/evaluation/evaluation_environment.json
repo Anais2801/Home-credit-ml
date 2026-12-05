@@ -1,0 +1,59 @@
+{
+  "python": "3.13.7",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "packages": {
+    "numpy": "2.3.5",
+    "pandas": "2.2.3",
+    "scikit-learn": "1.8.0",
+    "matplotlib": "3.10.8"
+  },
+  "source_model_context": {
+    "source_sha256": "52e96b895b1112e1c853f670e58372719c8441c5ed1c57ac2f7fad559d784f5f",
+    "ids_sha256": "311fdecdd2781c3301ec9043d498bdc0d008612f9a4bb8a2e604d1c54aabe3b6",
+    "target_sha256": "deca30933cf3e3e761b1f2388796a4966180901505bf968aee01d02e8bb15487",
+    "features_sha256": "e7273b89b8d84633bc90b5dce78ad1a07dc1e47e2c7cfaa163370e39d5a94bd7",
+    "rows": 246008,
+    "implementation_sha256": "cc9543d599a882e6b0e676b7307dfa77e3751bbc5ded93ea21a326c90a7fe7ca",
+    "cleaning_sha256": "21a40cc144f2c2569066a438d9abe98034be84aa4eeada4bf7b8fdbadbdcac3d",
+    "python": "3.13.7",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "packages": {
+      "numpy": "2.3.5",
+      "pandas": "2.2.3",
+      "scipy": "1.17.0",
+      "scikit-learn": "1.8.0",
+      "matplotlib": "3.10.8",
+      "threadpoolctl": "3.6.0",
+      "catboost": "1.2.10"
+    },
+    "seed": 42,
+    "folds": 5,
+    "threshold": 0.5,
+    "scope": "Development comparisons only; final test not evaluated"
+  },
+  "source_context_key": "3fa7890b5892337d4ca4",
+  "source_oof_sha256": {
+    "lr_reference": "ba27e07758be1584dee241310c335f22f2e7bb8d68f33d09c9b2f06dc9da02a0",
+    "lr_features": "e9b12ec5584ba41195b4050abf0757f8fa77bfd223ff18159a4b8c2b8e8b2072",
+    "lr_selected": "e51b44e4065e20486c1c1ba17d5d9330f3ca686e7396bf609f5ae69644378342",
+    "lr_balanced": "2322bfbd3d304e8a78dfb5ce0761bc1b2d8ceebffba71faa2cc8db1d11ad7965",
+    "rf_depth_12": "a3a5fbb50ae86f11f418380c11ca190399ac12b390d37b78b7d206cb1ab80500",
+    "rf_depth_18": "9d3cd9f1224275cc7e850001a2bbba65ada1ba8652b1a420393d0e727da5f815",
+    "cat_depth_4": "04664dca2034498303966e685646f44eccd50fe26415f28b0dae05f5ee301a2c",
+    "cat_depth_6": "5729b58be59624a05c27f7173b83aa4ac9d0bf0d4a224d561a70654986607085"
+  },
+  "evaluation_implementation_sha256": "ab245962e7828e59ed2e836350747b73cc21122be9dfbd448f3843f0f7f5ccba",
+  "ensembles": {
+    "vote_lr_cat": [
+      "lr_features",
+      "cat_depth_6"
+    ],
+    "vote_lr_rf_cat": [
+      "lr_features",
+      "rf_depth_18",
+      "cat_depth_6"
+    ]
+  },
+  "new_model_fits": 0,
+  "final_test_evaluated": false
+}

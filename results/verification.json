@@ -1,21 +1,84 @@
 {
-  "execution": "Sequential execution of all code cells in Python plus nbformat validation; interactive Jupyter kernel transport is restricted in the reference environment.",
+  "checks_passed": 813,
   "notebooks": [
     {
       "notebook": "01_exploration.ipynb",
-      "code_cells": 8,
-      "all_executed": true,
-      "errors": 0
+      "executed_code_cells": 8,
+      "saved_errors": 0
     },
     {
       "notebook": "02_baseline.ipynb",
-      "code_cells": 8,
-      "all_executed": true,
-      "errors": 0
+      "executed_code_cells": 8,
+      "saved_errors": 0
+    },
+    {
+      "notebook": "03_automl_v01.ipynb",
+      "executed_code_cells": 6,
+      "saved_errors": 0
+    },
+    {
+      "notebook": "04_model_development.ipynb",
+      "executed_code_cells": 7,
+      "saved_errors": 0
+    },
+    {
+      "notebook": "05_ensemble_evaluation.ipynb",
+      "executed_code_cells": 7,
+      "saved_errors": 0
     }
   ],
-  "windows_python313_direct_wheels": "Downloaded successfully for all pinned direct packages; not a Windows execution test.",
-  "final_test": "Reserved, not evaluated.",
-  "team_reproduction": "Pending.",
-  "git_exclusions": "Verified using git check-ignore in an isolated temporary repository."
+  "model_refitted_during_review": false,
+  "individual_oof_in_review_archive": false,
+  "scope": "Aggregate arithmetic, code/metadata consistency and saved execution outputs. Individual OOF values were verified by the locally executed notebook 05, not independently recomputed from absent files in this review.",
+  "review_date": "2026-12-05",
+  "team_execution": "Saved local notebook outputs, Windows 11 / Python 3.13.7; joint milestone-3 work confirmed by the authors.",
+  "source_notebooks_preserved": "Executed code-cell dictionaries and outputs preserved; Markdown narratives updated.",
+  "delivery_validation": {
+    "notebooks": [
+      {
+        "notebook": "01_exploration.ipynb",
+        "code_cells_preserved": 8,
+        "format_valid": true
+      },
+      {
+        "notebook": "02_baseline.ipynb",
+        "code_cells_preserved": 8,
+        "format_valid": true
+      },
+      {
+        "notebook": "03_automl_v01.ipynb",
+        "code_cells_preserved": 6,
+        "format_valid": true
+      },
+      {
+        "notebook": "04_model_development.ipynb",
+        "code_cells_preserved": 7,
+        "format_valid": true
+      },
+      {
+        "notebook": "05_ensemble_evaluation.ipynb",
+        "code_cells_preserved": 7,
+        "format_valid": true
+      }
+    ],
+    "original_helper_bytes_preserved": true,
+    "original_code_cell_dicts_and_outputs_preserved": true,
+    "original_aggregate_CSV_JSON_preserved_except_superseded_verification": true,
+    "original_PNG_and_historical_PDF_bytes_preserved": true,
+    "report_pages": 8,
+    "latex_overfull_boxes": 0,
+    "audit_A5_fixture_checks_passed": true,
+    "source_archive_sha256": "d1fa3713b642497dcd9a55270195b4efed13f491ed3d782d91184b8e124549e1"
+  },
+  "policy_review_status": "Adopted AI-assisted entries and completed conditional uncertainty integrated. Actual group number remains unavailable.",
+  "conditional_uncertainty_run_reported_by_team": true,
+  "reported_conditional_intervals_integrated_into_report": true,
+  "actual_project_uncertainty_computed": true,
+  "full_precision_uncertainty_artifacts_received": false,
+  "submission_date_confirmed_by_team": "2026-12-06",
+  "reported_interval_points_match_original_scores_at_display_precision": true,
+  "attributed_AI_assisted_prompt_and_audit_entries_recorded": true,
+  "prompt_adoption": "Explicit approval in shared team conversation on 2026-12-05",
+  "independent_student_authorship_or_fixture_execution_claimed": false,
+  "final_shared_review_aggregate_checks_passed": 570
 }

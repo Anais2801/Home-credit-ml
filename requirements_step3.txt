@@ -1,0 +1,2 @@
+# Compatibility entry point for the original milestone-3 instructions.
+-r requirements.txt

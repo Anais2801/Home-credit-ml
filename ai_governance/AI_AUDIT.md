@@ -1,80 +1,103 @@
-# AI error audit
+# AI audit — evidence, corrections and limits
 
-## Current status
+Anaïs Berkowicz and Clémence Morin — updated 5 December 2026.
 
-Confirmed AI-draft flaws documented: 1.
+Four technical or analytical cases are documented (A1, A2, A5, A6). A3 and A4 are retained only as workflow history and are not used to increase the count of substantive ML cases. The ultimate assessment of whether each case meets the rubric belongs to the teacher. A2 concerns reporting provenance; A5 and A6 are latent reuse/validation defects whose effect on the recorded experiments is explicitly limited below. Follow-up contacts organise explanations; the source of each discovery remains explicit. The authors worked together on milestone 3 and review these explanations jointly.
 
-Local reproduction of corrected case A1: completed by Anaïs Berkowicz on Windows on 2026-11-27. Independent student discovery and a student-written explanation have not been recorded.
+## A1 — Class-specific histogram boundaries
 
-A flaw in the initial AI-generated EDA was identified during AI-assisted reference review and corrected below. Anaïs subsequently executed the corrected notebook and shared its output. This records local reproduction, not an independent student discovery or a completed conceptual review by both members.
+**Type:** exploratory-analysis logic. **Follow-up contact:** Anaïs; joint review with Clémence.
 
-The detailed project brief requires at least four substantive caught-and-corrected AI flaws in total, with individual participation. For this two-person team, plan at least two genuine audited cases per member. Errors in course slides and demonstration exercises are recorded separately from flaws in AI outputs used for the project.
+**Flawed AI output:** the initial plot called `hist(..., bins=30)` or `bins=40` separately for each target group. Equal bin counts do not imply equal boundaries when class ranges differ.
 
-## Checks to perform as implementation progresses
+**Evidence:** `results/histogram_audit_evidence.json` retains the original code and class-specific ranges. For log income, target-0 values ended near 16.706 whereas target-1 values ended near 18.578. Overlaying these independently constructed bins hinders a like-for-like comparison.
 
-- Review and explain the initial dataset counts and special-value checks; Anaïs has reproduced their execution locally.
-- Review the specification against the Moodle instructions and supplied project documents.
-- Review each future preprocessing, validation and metric implementation.
-- Check that all transformations learned from data are fitted within training folds.
-- Check target semantics and ensure ROC-AUC/AP use continuous scores rather than thresholded predictions.
-- Check that historical joins preserve one row per application and use only information available at the application date.
+**Correction:** compute common edges from the development range and pass those explicit edges to both groups. The corrected notebook 01 asserts common boundaries and saves the revised plot.
 
-These are planned checks, not completed error cases.
+**Detection and verification:** AI-assisted draft review found the flaw; Anaïs supplied the successful corrected local output, and the shared project review includes Clémence. No independent student discovery is claimed. Source evidence and the executed plotting cell remain available.
 
-## Entry format for a real case
+## A2 — Stale reference-run claims mixed with local results
 
-When an actual flaw is found, add an entry with:
+**Type:** analytical provenance and metric interpretation. **Follow-up contact:** Clémence; joint review with Anaïs.
 
-1. Date, reviewer and related prompt-log entry.
-2. Exact flawed AI claim or code excerpt.
-3. Why it is incorrect, including root cause and impact.
-4. Correction and affected file/commit.
-5. Verification actually performed and observed result.
-6. Remaining limitations, if any.
+**Flawed AI output:** the supplied `Baseline_Notes.md` and `verification.json` still described a Linux/Python-3.12 reference and pending student reproduction after Windows/Python-3.13 outputs were available. Old prose used FP=273 and mean precision 0.4586; the supplied local baseline has FP=274 and mean precision 0.4573.
 
-Do not mark a case as fixed until the correction has been checked. Trivial spelling changes do not constitute substantive methodological audits.
+**Why it matters:** a report can be numerically plausible while combining different executions or different aggregation methods. Pooled precision 232/506=0.4585 is not the same quantity as mean fold precision 0.4573. Old timing claims also cannot be assigned to the latest computer.
 
+**Correction:** regenerate narrative values from the supplied aggregate records, identify Windows/Python 3.13.7 as the recorded environment, retain mean-fold versus pooled labels, and remove obsolete pending-reproduction claims. Historical reports remain historical rather than silently rewriting their original execution.
 
-## A1 - Class-specific histogram boundaries prevented a consistent comparison
+**Detection and verification:** the team supplied the execution evidence, including Clémence's reproduction; the mismatch in packaged prose was found during AI-assisted archive review. Means, sample SDs, fold correspondence and confusion-count arithmetic were checked against the actual files. The review record reports 813 consistency checks, not 813 separate scientific errors. No absent individual OOF file was invented or recomputed.
 
-- Date: 2026-11-27
-- Source: initial AI-generated `01_exploration.ipynb`, distribution cell.
-- Related interaction: 2.
-- Detection: AI-assisted visual and numerical review during reference execution.
-- Local reproduction: Anaïs Berkowicz, Windows/Python 3.13.7, 2026-11-27.
-- Independent student discovery / student-written conceptual review: not yet recorded.
+## A3 — Ambiguous repository root and duplicate working copies
 
-### Flawed draft
+**Type:** reproducibility workflow. **Follow-up contact:** Anaïs; joint review with Clémence.
 
-```python
-for label in [0, 1]:
-    # Each group supplies different observations.
-    axes[0].hist(age, bins=30, density=True, histtype="step")
-    axes[1].hist(log_income, bins=40, density=True, histtype="step")
-```
+**Flawed AI guidance:** setup instructions proceeded without first establishing one canonical repository root. The active top-level files and older nested `home-credit-ml/` structure were both visible; earlier `Project:` outputs differed between copies.
 
-The exact original cell is retained in `results/histogram_audit_evidence.json`.
+**Evidence:** Anaïs supplied `git status --short` showing untracked top-level project files while `git ls-files` listed the nested placeholders and old report. Clémence separately reported an existing clone and then located the intended folder; that is not evidence that her machine had the identical nested structure.
 
-### Root cause and impact
+**Correction:** Anaïs moved the old nested directory outside the working repository as a backup, checked data/environment exclusions and staged the active root. Later loaders explicitly reject ambiguous roots.
 
-An integer `bins` argument chooses boundaries independently from the values in each call. Although both groups used the same number of bins, the bin ranges and widths differed. For example, development age endpoints were approximately 20.504-69.073 years for target 0 and 21.021-68.906 for target 1. Log-income endpoints differed more substantially: approximately 10.152-16.706 versus 10.204-18.578.
+**Detection and verification:** the team raised the folder ambiguity. The supplied archive has one project root with five notebooks and the expected helper source. The raw data and local OOF cache are deliberately outside the submitted Git contents. The root cause is recorded as insufficient setup validation, not an invented claim about who created each folder.
 
-Overlaying these density histograms can make local differences appear stronger or weaker because the displayed intervals are not the same. It weakens a class-comparison figure and any interpretation based on it. It is not a data-leakage finding and does not change the logistic model scores.
+## A4 — Step starts incorrectly treated as deadlines
 
-### Correction
+**Type:** planning/documentation. **Follow-up contacts:** both authors.
 
-Compute one age-bin array and one log-income-bin array from the development data only, then pass those explicit arrays to both classes. Do not use the final internal test to select the boundaries.
+**Flawed AI output:** earlier planning inferred weekly calendar blocks and subsequently labelled the step-start dates as submission deadlines. This confused a step beginning on 27 November with the corresponding submission on 4 December.
 
-```python
-age_edges = np.linspace(all_age.min(), all_age.max(), 31)
-income_edges = np.linspace(all_log_income.min(), all_log_income.max(), 41)
-# Both groups receive these same explicit arrays.
-```
+**Evidence:** the user clarified that submissions normally occur one week after a step begins and explicitly corrected the second report's deadline to 4 December. The presentation on 11 December means a later final-upload deadline cannot simply be inferred.
 
-### Verification
+**Correction:** the earlier 11 December milestone-3 date was inferred from the weekly pattern rather than confirmed. The team subsequently confirmed submission on **Sunday 6 December 2026**. The report and README now use that explicit date. The previously planned 11 December presentation is a separate event; no later upload cutoff is inferred.
 
-The corrected notebook asserts exact equality of the bin arrays used for both outcome groups and regenerates the distribution figure. The final reference run and visual check are recorded with the execution results. Anaïs subsequently ran the corrected EDA on Windows and supplied the two distributions together with the successful message `Both groups use shared histogram bins.` This confirms local execution of the correction and its assertions. It does not show that Anaïs independently found the original flaw or has already written an explanation of its statistical impact.
+**Detection and verification:** the team corrected the schedule. The current report and root README were checked for consistent dates. This is a real workflow correction, not a statistical-method flaw.
 
-### Status
+## A5 — Reapplying fixed cleaning erases a sentinel indicator
 
-Correction implemented; reference verification and Anaïs's local reproduction recorded. A student-written explanation of A1 and independent student discovery are not recorded. Anaïs reports that Clémence participates in the shared work, data understanding and document checks; this does not by itself establish a completed specific audit of A1. The new structure is staged locally; the commit identifier for this correction is not available yet.
+**Type:** latent preprocessing-logic flaw. **Follow-up contacts:** both authors; found during AI-assisted source review.
+
+**Flawed AI implementation:** `clean_features` creates `employment_code_missing` only from whether the *current* `DAYS_EMPLOYED` equals 365243. On the first pass, the code becomes NaN and the flag is 1. On a second pass over that cleaned output, the comparison is false and the flag becomes 0.
+
+**Concrete counterexample:** raw employment codes `[365243, -100, NaN]` produce flags `[1, 0, 0]` on the first pass but `[0, 0, 0]` on the second. The input frame is copied, so this is not an in-place mutation; it is a loss of already-established provenance.
+
+**Correction and test:** `check_cleaning_reuse.py` reproduces the original failure on explicitly synthetic rows and provides a guarded cleaner that preserves an existing binary indicator while rejecting inconsistent indicators. The script verifies raw first-pass equivalence, idempotence, input preservation and malformed-input rejection.
+
+**Scope:** the recorded training notebooks load raw development rows and clean them once. Therefore this counterexample does not establish that the submitted CV scores are wrong. The original helper and executed cells are preserved byte-for-byte to maintain the recorded run fingerprints and completed checkpoints. The guarded version is an audited alternative for future prepared-data reuse; it is not substituted into the reported fitted pipelines. The README and notebook 01 now explicitly prohibit sending the cleaned export through the original raw-input pipeline.
+
+## A6 — Invalid metric inputs silently produce plausible or impossible results
+
+**Type:** metric-validation logic. **Detection:** AI-assisted source review on 5 December 2026. Individual student authorship and review are not inferred from this discovery.
+
+**Flawed implementation:** operating_point checks matching shapes and finite probability values, but does not require one-dimensional nonempty arrays, binary labels, or probabilities in [0,1]. It divides correct predictions by len(y), which counts rows rather than all cells if a matrix is accepted.
+
+**Actual reproduced outcomes on explicitly synthetic rows:**
+
+| Input defect | Original function outcome |
+| --- | --- |
+| Labels [0,1], probabilities [-0.2,1.2] | Accepts invalid probabilities and reports perfect class metrics |
+| Labels [0,2], probabilities [0.1,0.9] | Treats class 2 as negative rather than rejecting a wrong target schema |
+| Two identical rows of labels [0,1] and probabilities [0.1,0.9] | Reports accuracy 2.0 (200%) because 4 cells are divided by 2 rows |
+
+**Correction:** src/metric_guardrails.py adds explicit vector, length, label, probability and threshold validation before delegating the count computation. Invalid input raises a descriptive ValueError; valid one-dimensional inputs retain the original measured values. It is also used by the new uncertainty entry point.
+
+**Verification:** ai_governance/verify_metric_guardrails.py reproduces the original outcomes, tests the strict rejections and checks valid results against scikit-learn confusion/precision/recall/F1/accuracy calculations over random and boundary fixtures. The result is recorded in results/policy_review/metric_guardrails_checks.json. These fixtures are software tests, not applicant data or new measured model scores.
+
+**Scope:** notebook 05 obtains its arrays from load_oof, which already checks the actual class labels, probabilities and folds. This latent helper defect therefore does not imply that the supplied OOF tables are wrong. The executed helper source and notebooks remain unchanged so their fingerprints and completed training checkpoints remain reproducible. The strict wrapper is the corrected entry point for future independent reuse.
+
+## Attributed analytical entries — final shared review
+
+The following explanations were prepared with ChatGPT drafting assistance for the two attributed entries, following adoption of the final-verification prompts in the shared team session on 5 December 2026. They explain real cases and recorded checks. They do not claim independent student discovery or separate student execution of the review fixtures.
+
+### Anaïs Berkowicz — preserving the special-code indicator (A5)
+
+The employment indicator records that a special value was originally present. Replacing the special value with NaN is useful, but a second cleaning pass must not erase the indicator. In the original function, the flag is recalculated from the already-cleaned value, so a previous 1 becomes 0. The correction preserves an existing valid indicator and rejects inconsistent values. The recorded test compares one and two passes, verifies equivalence on raw input and checks that the original frame is unchanged. Our fitted pipelines load raw rows and clean once, so this latent reuse issue does not invalidate their measured scores. We preserve those executed sources and document the guarded alternative rather than silently changing the fitted experiment's provenance.
+
+### Clémence Morin — validating metric inputs and interpretation (A6)
+
+Metrics should only be calculated from aligned vectors with binary labels and probabilities between 0 and 1. The original helper did not check all these conditions. It could accept a matrix and report accuracy 2.0 because the count of correct cells was divided by the number of rows. The strict wrapper now rejects invalid shapes, labels and probabilities before computing counts. Its 245 fixture checks include comparison with scikit-learn and preservation of valid results. The final aggregate review also checks precision and recall directly from TP, FP and FN. Mean-fold and pooled scores are labelled separately, and the reported intervals remain conditional development diagnostics rather than independent final-test guarantees.
+
+## Review evidence and scientific safeguards
+
+The saved runs already keep learned transforms inside training folds, use shared stratified folds, and leave the internal final test out of comparisons. These are verified design properties, not invented past mistakes. The report explicitly discloses the real remaining limitations: selection on the same CV folds, a threshold selected and described on the same OOF outcomes, an illustrative recall target, and descriptive rather than formal calibration evidence.
+
+No prompts, student discoveries, final-test scores or independent replications have been invented. Each student should be ready to explain an analytical correction and its evidence during the individual oral defence; follow-up allocation is not proof of an explanation already assessed by the teacher.

@@ -1,0 +1,8 @@
+{
+  "synthetic_fixtures_only": true,
+  "checks_passed": 82,
+  "weighted_rank_implementation_matches_sklearn": true,
+  "reproducible_bootstrap": true,
+  "actual_project_confidence_intervals_computed": false,
+  "reason": "Individual local OOF cache is absent from the review archive"
+}

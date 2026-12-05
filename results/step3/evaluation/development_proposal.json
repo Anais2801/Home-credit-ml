@@ -1,0 +1,33 @@
+{
+  "status": "Provisional development proposal; team review required before freezing choices",
+  "candidate": "cat_depth_6",
+  "selection_metric": "Mean five-fold development ROC-AUC",
+  "mean_cv_roc_auc": 0.7593784160431503,
+  "mean_cv_average_precision": 0.2421809288952533,
+  "threshold": 0.08913700115305918,
+  "threshold_rule": "Highest development OOF threshold with pooled recall at least 0.65",
+  "recall_target": 0.65,
+  "business_costs_known": false,
+  "pooled_development_operating_point": {
+    "threshold": 0.08913700115305918,
+    "precision": 0.17697622768775192,
+    "recall": 0.65,
+    "f1": 0.27820521109458846,
+    "accuracy": 0.7277161718318104,
+    "alert_count": 72942,
+    "alert_share": 0.2965025527625118,
+    "precision_defined": true,
+    "tn": 166115,
+    "fp": 60033,
+    "fn": 6951,
+    "tp": 12909
+  },
+  "ensemble_members": [],
+  "weights": "Equal if an ensemble is selected; not tuned",
+  "final_test_evaluated": false,
+  "limitations": [
+    "Same development folds guide earlier configuration and ensemble selection",
+    "Threshold is selected and described on the same OOF outcomes",
+    "No unbiased post-selection performance estimate is claimed"
+  ]
+}

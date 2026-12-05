@@ -1,0 +1,51 @@
+{
+  "date": "2026-12-05",
+  "synthetic_fixtures_only": true,
+  "recorded_model_metrics_changed": false,
+  "original_failure_examples": [
+    {
+      "threshold": 0.5,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "accuracy": 1.0,
+      "alert_count": 1,
+      "alert_share": 0.5,
+      "precision_defined": true,
+      "tn": 1,
+      "fp": 0,
+      "fn": 0,
+      "tp": 1
+    },
+    {
+      "threshold": 0.5,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "accuracy": 0.5,
+      "alert_count": 1,
+      "alert_share": 0.5,
+      "precision_defined": true,
+      "tn": 1,
+      "fp": 1,
+      "fn": 0,
+      "tp": 0
+    },
+    {
+      "threshold": 0.5,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "accuracy": 2.0,
+      "alert_count": 2,
+      "alert_share": 1.0,
+      "precision_defined": true,
+      "tn": 2,
+      "fp": 0,
+      "fn": 0,
+      "tp": 2
+    }
+  ],
+  "checks_passed": 245,
+  "strict_correction_verified": true
+}
