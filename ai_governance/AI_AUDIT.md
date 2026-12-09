@@ -101,3 +101,31 @@ Metrics should only be calculated from aligned vectors with binary labels and pr
 The saved runs already keep learned transforms inside training folds, use shared stratified folds, and leave the internal final test out of comparisons. These are verified design properties, not invented past mistakes. The report explicitly discloses the real remaining limitations: selection on the same CV folds, a threshold selected and described on the same OOF outcomes, an illustrative recall target, and descriptive rather than formal calibration evidence.
 
 No prompts, student discoveries, final-test scores or independent replications have been invented. Each student should be ready to explain an analytical correction and its evidence during the individual oral defence; follow-up allocation is not proof of an explanation already assessed by the teacher.
+
+
+## Final-stage verification boundary — 8 December 2026
+
+The four substantive audit cases above remain the actual documented cases; no extra AI mistake or student discovery is invented for the final report. Historical no-final-test statements describe milestone 3.
+
+For milestone 4, the selected model, original logistic reference, thresholds and inference settings were frozen before the assistant's reference evaluation. Six source hashes, original split-ID digests and raw SHA are checked. Sixteen pre-evaluation software checks passed, including tied-rank score agreement, deterministic resampling, zero paired differences for identical predictions, protocol tampering refusal and the completed-fit gate. The final actual run then fitted only on development rows and evaluated the reserved test. It uses the strict metric wrapper, not malformed-input behaviour from A6.
+
+Two important interpretation guards are explicit: the new test intervals condition on fitted models and fixed observed class counts, and a development 65%-recall threshold is not a guaranteed or cost-optimal test operating point. Reproduction on the authors' Windows machine and individual oral understanding are not established by the assistant's execution. The earlier helper and notebook bytes are preserved to retain provenance.
+
+
+## A7 — Precision-recall plot interpolation, final-stage visual review
+
+**Discovery and attribution:** found by ChatGPT while visually reviewing the final report on 8 December, after the fixed final evaluation. This is not attributed to an unperformed independent student discovery.
+
+**Problem:** the original final-figure helper connected precision-recall points with straight lines. A constant predictor has endpoints at recall 1 with precision equal to prevalence, and recall 0 with precision 1 by plotting convention. Connecting them diagonally visually suggests high precision at intermediate recalls. This is inconsistent with a stepwise AP interpretation and can make the constant reference look better than useful models.
+
+**Reproduced check:** in a ten-row synthetic sample with two positives and a constant score, AP is 0.2 while the straight-line trapezoidal area between the endpoints is 0.6. The correct stepwise area is 0.2. These are rendering/aggregation distinctions, not two alternative measured AP results.
+
+**Correction:** notebook 06 now uses a separate `src/final_figures.py` renderer with stepwise PR curves. It preserves the frozen evaluator's bytes, trained models, probability files, thresholds and numeric scores. The renderer hash and analytical fixture are recorded in `results/final/visual_review.json` and `pr_rendering_check.json`. The notebook was actually re-executed against its verified checkpoints and the report figure replaced. No new model fit or test-driven selection occurred.
+
+**Interpretation:** AP values were already computed correctly with scikit-learn and did not change. The fix removes a misleading visual interpolation. The earlier substantive audit cases remain documented separately.
+
+## Windows reproduction and execution-description check — 9 December 2026
+
+The supplied VS Code notebook retained an old metadata field and introduction describing the earlier in-process Linux execution, although its six saved cell outputs and environment now came from Windows/Python 3.13.7. The final review corrected those descriptions while preserving code cells, execution counts and outputs exactly. This is a provenance/documentation correction, not a new claimed substantive model error or a change to the frozen scoring source.
+
+The matching original ZIP confirms the run identity, completed-fit chronology and fixed choices. All four PNG exports match the notebook-embedded images byte for byte. Confusion-derived metrics, score/interval point estimates and paired deltas agree. Private prediction/model files were not part of this receipt, so no independent recomputation of AUC from individual predictions is claimed. The published Windows and Linux records remain separate; the same reserved test underlies both.

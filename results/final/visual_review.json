@@ -1,0 +1,8 @@
+{
+  "issue": "Straight-line interpolation of constant precision-recall endpoints can suggest high precision between attainable operating points",
+  "found_during": "Assistant final visual review, after fixed evaluation; 8 December 2026",
+  "fix": "Use stepwise PR rendering in separate final_figures.py; preserve frozen evaluator source and all original scores",
+  "metrics_or_models_changed": false,
+  "original_source_preserved": true,
+  "renderer_sha256": "20a396ebe0faaffe2d8c934590fa4cfa37628a1c66b838b7bd6684c98d198f88"
+}

@@ -1,0 +1,8 @@
+{
+  "fixture_prevalence": 0.2,
+  "average_precision": 0.2,
+  "misleading_linear_interpolation_area": 0.6,
+  "correct_step_area": 0.2,
+  "purpose": "Analytical rendering check after evaluation; no scoring, threshold or model changes",
+  "passed": true
+}

@@ -1,10 +1,10 @@
-# Critical AI interactions — revision for individual completion
+# Critical AI interactions — development and final-stage record
 
-Anaïs Berkowicz and Clémence Morin — 5 December 2026.
+Anaïs Berkowicz and Clémence Morin — updated 9 December 2026.
 
 ## Recording convention
 
-Entries P1–P4 retain genuine request excerpts from the shared conversation. They are excerpts rather than complete transcripts; their English explanations are summaries. P5–P6 are the two final-verification formulations proposed with ChatGPT assistance and explicitly adopted in the shared team session. Their validated French wording is retained exactly with an English summary. They are dated as current interactions, not backdated or presented as independently written historical prompts. Earlier output-only quotations have been replaced by actual request evidence.
+Entries P1–P4 retain genuine request excerpts from the shared conversation. They are excerpts rather than complete transcripts; their English explanations are summaries. P5–P6 are the two final-verification formulations proposed with ChatGPT assistance and explicitly adopted in the shared team session. Their validated French wording is retained exactly with an English summary. They are dated as current interactions, not backdated or presented as independently written historical prompts. Earlier output-only quotations have been replaced by actual request evidence. The stage-4 section summarises the team's requests; original message excerpts are retained separately.
 
 The authors met and carried out milestone 3 together. The log records each member's attributed final-review entry alongside their joint work. Drafting assistance and shared-session adoption are explicit; no separate independent discovery or verification by either student is invented.
 
@@ -69,6 +69,41 @@ ok dot nous a rappelé ca, il faudrait qu'on modifie, d'ailleurs je veux bien qu
 **Scope of the review:** inspect author-level entries, actual prompt evidence, substantive error cases, code boundaries, uncertainty reporting and archive naming. Preserve the measured models, saved outputs and closed final test. Do not invent individual authorship, prompts or interval results.
 
 **Outcome:** the previous package did not establish individually authored entries; result excerpts were insufficient prompt evidence. A genuine missing validation boundary in operating_point was reproduced and a strict entry point was added. The team has now supplied the completed local 1,000-repetition conditional OOF analysis. Its six-decimal terminal summary is integrated into the report with scope limits. The two AI-assisted final-review entries were subsequently adopted in the shared session and processed as P5–P6. The actual group number remains unavailable for final naming.
+
+### P4 follow-up — milestone 4, summary of team requests
+
+**Original request excerpts (French, shared session on 8 December):**
+```text
+ok faut qu'on commence a faire la step 4
+```
+```text
+faudra surtout qu'on s'y prenne a l'avance car parfois il y avait des cellules de code qui etaient hyper longue
+```
+The team specified approximately ten minutes for the common presentation.
+
+#### Anaïs Berkowicz — preparation and final model training
+
+**Module follow-up:** data preparation and advanced model development, consistent with the existing ownership matrix.
+
+**Request summary (French):**
+```text
+On passe au notebook 6 pour l'évaluation finale. Reprends la régression logistique, CatBoost et le modèle constant déjà prévus. Vérifie que l'apprentissage utilise seulement les données de développement et que les seuils restent ceux choisis à l'étape 3. Prévois une sauvegarde après chaque entraînement, car certaines cellules sont longues, puis explique l'ordre d'exécution.
+```
+
+**English summary and recorded checks:** retain the selected pipelines and development-selected thresholds, train only on development rows, and checkpoint each completed fit. The frozen protocol checks the original source and partition identities. The supplied Windows records show that all fits finished before test evaluation, with 246,008 development rows and no test outcomes used for fitting. Logistic and CatBoost training took 181.58 s and 519.67 s. These records document the shared project execution.
+
+#### Clémence Morin — result verification and final reporting
+
+**Module follow-up:** baseline/evaluation and reporting, consistent with the existing ownership matrix.
+
+**Request summary (French):**
+```text
+À partir du notebook 6 exécuté et des résultats envoyés, vérifie que les tableaux et les graphiques sont cohérents. Explique la précision, le rappel et les intervalles, notamment le compromis entre les cas détectés et les fausses alertes. Utilise ensuite nos graphiques pour actualiser le rapport et préparer une présentation en anglais d'environ dix minutes à deux, sans relancer les entraînements.
+```
+
+**English summary and recorded checks:** reconcile the supplied aggregate results, confusion matrices and original figures, explain conditional uncertainty and alert burden, then update the final report and common presentation. All six supplied code cells executed without a recorded error; all four notebook-embedded PNGs match the original exported figures byte for byte. Preserve actual code, execution counts and saved outputs; correct stale execution descriptions only. Private individual prediction/model files were not supplied for a fresh independent score recomputation.
+
+**Shared decision and outcome:** use Windows run `cd613bc7b996042b` as the report basis, retaining the earlier assistant-supported Linux run `8fc1a57f00ccdff3` separately. Both use the same held-out sample, so this is not a second independent validation. Windows logistic AUC is 0.7490595618264853 and CatBoost AUC is 0.7624704460460193. Their paired difference is 0.013410884219534291 with nominal conditional interval [0.010422506343441917, 0.016317323870653263]. Model choices and thresholds were not retuned. The final documents use the team's original PNGs; final publication and individual oral preparation remain separate actions.
 
 ## P5 — Anaïs Berkowicz: final cleaning verification
 

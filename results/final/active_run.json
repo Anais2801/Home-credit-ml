@@ -1,0 +1,12 @@
+{
+  "primary_run": "cd613bc7b996042b",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.13.7",
+  "execution_date": "2026-12-09",
+  "supporting_reference_run": "8fc1a57f00ccdff3",
+  "protocol_digest": "9952b9cf2d36904e51e0cd6f362e9350af4b14f3a58e0a290bea5de2e9b72a89",
+  "report_basis": "Team-supplied Windows notebook and aggregate exports",
+  "same_reserved_test_in_both_runs": true,
+  "new_model_selection": false,
+  "verification_scope": "Protocol and source hashes; chronology; aggregate arithmetic and CI point consistency; notebook outputs and image byte identity. Individual prediction/model files were not supplied for independent recomputation."
+}

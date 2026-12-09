@@ -1,0 +1,17 @@
+{
+  "run_key": "cd613bc7b996042b",
+  "protocol_digest": "9952b9cf2d36904e51e0cd6f362e9350af4b14f3a58e0a290bea5de2e9b72a89",
+  "python": "3.13.7",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "packages": {
+    "numpy": "2.3.5",
+    "pandas": "2.2.3",
+    "scipy": "1.17.0",
+    "scikit-learn": "1.8.0",
+    "matplotlib": "3.10.8",
+    "catboost": "1.2.10",
+    "threadpoolctl": "3.6.0",
+    "joblib": "1.5.3"
+  },
+  "threads": 2
+}

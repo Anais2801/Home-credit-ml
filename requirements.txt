@@ -1,5 +1,6 @@
-# Recorded team execution: Windows 11, Python 3.13.7.
-# Pinned direct dependencies for notebooks 01–05.
+# Development execution: Windows 11, Python 3.13.7.
+# Final reference execution: Linux, Python 3.12.16; see results/final/.
+# Pinned direct dependencies for notebooks 01–06.
 numpy==2.3.5
 pandas==2.2.3
 scipy==1.17.0
@@ -8,3 +9,4 @@ matplotlib==3.10.8
 threadpoolctl==3.6.0
 ipykernel==7.1.0
 catboost==1.2.10
+joblib==1.5.3

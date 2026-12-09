@@ -1,0 +1,10 @@
+Après avoir copié la mise à jour dans votre projet et vérifié le notebook 06 :
+
+git status --short
+git add README.md STEP4_README.md GITHUB_STEP4.txt requirements.txt notebooks/06_final_evaluation.ipynb src/step4_final.py src/final_figures.py src/restore_partitions.py ai_governance/ report/Rendu4_Berkowicz_Morin.pdf report/Rendu4_Berkowicz_Morin.tex results/final/ presentation/
+git diff --cached --stat
+git commit -m "Ajout du rendu 4 et de la soutenance"
+git push
+
+Ne pas ajouter les ZIP dans le projet. data/ et .venv/ doivent rester locaux.
+Ce fichier ne prouve pas qu'un push a été effectué.

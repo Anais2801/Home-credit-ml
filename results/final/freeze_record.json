@@ -1,0 +1,6 @@
+{
+  "protocol_digest": "9952b9cf2d36904e51e0cd6f362e9350af4b14f3a58e0a290bea5de2e9b72a89",
+  "created_at_utc": "2026-12-08T14:48:00.313157+00:00",
+  "stage": "Frozen before final training and outcome evaluation",
+  "test_outcomes_loaded_by_step4": false
+}

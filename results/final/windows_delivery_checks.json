@@ -1,0 +1,20 @@
+{
+  "passed": true,
+  "notebook_code_cells": 6,
+  "execution_counts": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "notebook_errors": 0,
+  "notebook_code_unchanged": true,
+  "embedded_pngs_match_exports": 4,
+  "protocol_digest_verified": true,
+  "environment_run_key_verified": true,
+  "training_precedes_evaluation": true,
+  "aggregate_consistency_verified": true,
+  "private_predictions_recomputed": false
+}

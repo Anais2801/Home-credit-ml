@@ -1,0 +1,15 @@
+{
+  "meaningful_preflight_checks": 16,
+  "passed": true,
+  "scope": "Software fixtures and freeze/fit boundary; no real held-out outcome read",
+  "versions": {
+    "numpy": "2.3.5",
+    "pandas": "2.2.3",
+    "scipy": "1.17.0",
+    "scikit-learn": "1.8.0",
+    "matplotlib": "3.10.8",
+    "catboost": "1.2.10",
+    "threadpoolctl": "3.6.0",
+    "joblib": "1.5.3"
+  }
+}

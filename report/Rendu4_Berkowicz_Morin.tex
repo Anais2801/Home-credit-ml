@@ -1,0 +1,320 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=20mm,top=21mm,bottom=20mm,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,booktabs,tabularx,array,graphicx,xcolor,caption,fancyhdr,enumitem}
+\usepackage[breaklinks=true,colorlinks=true,linkcolor=navy,urlcolor=navy,citecolor=navy]{hyperref}
+\definecolor{navy}{HTML}{213E56}
+\definecolor{pale}{HTML}{EDF3F7}
+\definecolor{grey}{HTML}{55616B}
+\graphicspath{{../results/final/runs/cd613bc7b996042b/figures/}{../results/step3/figures/}{../results/figures/}}
+\hypersetup{pdftitle={Home Credit - Final Report},pdfauthor={Anaïs Berkowicz and Clémence Morin}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{grey}Home Credit · Final evaluation}
+\fancyhead[R]{\small\color{grey}Final report}
+\fancyfoot[L]{\small\color{grey}Anaïs Berkowicz · Clémence Morin}
+\fancyfoot[R]{\small\color{grey}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist[itemize]{leftmargin=15pt,itemsep=3pt,topsep=3pt}
+\setlist[enumerate]{leftmargin=18pt,itemsep=4pt,topsep=3pt}
+\captionsetup{font=small,labelfont=bf,skip=5pt}
+\newcommand{\topic}[1]{\vspace{3pt}{\large\bfseries\color{navy}#1}\par\vspace{2pt}}
+\newcommand{\subtopic}[1]{\vspace{3pt}{\bfseries\color{navy}#1}\par}
+\newcommand{\highlight}[1]{\begin{center}\fcolorbox{pale}{pale}{\parbox{0.94\linewidth}{\vspace{5pt}#1\vspace{5pt}}}\end{center}}
+\newcommand{\figcap}[1]{\captionof{figure}{#1}}
+\begin{document}
+{\small\color{grey}ESILV A4 · Machine Learning · 2026--2027}\par
+\vspace{8pt}
+{\LARGE\bfseries\color{navy}Home Credit: predicting\par payment difficulties}\par
+\vspace{6pt}
+{\large Final report · Milestone 4}\par
+\textbf{Anaïs Berkowicz and Clémence Morin}\par
+Updated 9 December 2026 · Presentation planned 11 December 2026
+
+\topic{1. Research question and main result}
+Can application-date information rank applicants by the probability of payment difficulties? How do feature construction, model choice and the classification threshold change detection and the number of alerts?
+
+We study binary classification on the labelled Home Credit application table [1]. The target is \(Y=1\) for payment difficulties under the supplied dataset definition. Our scope is risk ranking and an illustrative risk flag, rather than a validated lending policy or a credit-loss model. We use the application table alone, without joins to the historical tables.
+
+\highlight{\textbf{Independent final result.} The development-selected depth-6 CatBoost pipeline reaches final-test ROC-AUC \textbf{0.762470}, versus \textbf{0.749060} for the original logistic pipeline. The paired difference is \textbf{+0.013411}, with a nominal 95\% conditional bootstrap interval \textbf{[0.010423, 0.016317]}. At its threshold fixed from development, CatBoost detects \textbf{65.66\%} of positive cases, with \textbf{17.92\%} precision and \textbf{29.57\%} of applications flagged.}
+
+\subtopic{Data and evaluation boundary}
+\begin{tabularx}{\linewidth}{@{}Xr@{}}
+\toprule
+Original labelled applications / columns & 307,511 / 122\\
+Original predictors after excluding identifier and target & 120\\
+Development applications / positive applications & 246,008 / 19,860\\
+Reserved final-test applications / positive applications & 61,503 / 4,965\\
+Development / final-test positive prevalence & 8.0729\% / 8.0728\%\\
+\bottomrule
+\end{tabularx}
+
+The original 80/20 split is stratified with seed 42. The internal final test is a partition of the labelled application table; it is separate from the unlabelled Kaggle competition test. It was excluded from the recorded development comparisons. A first fixed evaluation ran on 8 December; the team reproduced that protocol on Windows on 9 December. Both runs use the same test, which is now consumed. No additional independent test sample or new model selection is claimed.
+
+\subtopic{Work and evidence}
+We worked together on the project, including the milestone-3 notebooks and result interpretation. The final figures and primary results in this report come from the team-supplied Windows 11/Python 3.13.7 notebook execution and original aggregate exports received on 9 December. ChatGPT assisted with code and document drafts, checks and an earlier Linux reference. That reference remains separate. Both authors remain responsible for reviewing and explaining the complete pipeline.
+
+\newpage
+\topic{2. Development exploration and data quality}
+The class distribution is strongly imbalanced: 226,148 development applications are negative and 19,860 are positive. Predicting zero for every applicant gives 91.93\% accuracy and no detection of payment difficulties. Consequently, accuracy alone is an unsuitable selection criterion.
+
+\begin{tabularx}{\linewidth}{@{}p{0.40\linewidth}X@{}}
+\toprule
+Observed development issue & Treatment and interpretation\\
+\midrule
+67 of 120 inputs contain missing values; 41 exceed 50\% missingness & Keep them in the tested pipelines. Training-fold imputation is used where required; missingness can itself contain predictive information.\\
+44,143 special \texttt{DAYS\_EMPLOYED=365243} values & Replace this special code with NaN and preserve an indicator; it is not an ordinary employment duration.\\
+Two \texttt{CODE\_GENDER=XNA} values & Replace the unknown code with missing, without changing ordinary category values.\\
+Maximum income 117,000,000; no nonpositive income & Inspect the tail; no test-driven trimming rule is introduced. Positive-denominator ratio guards prevent invalid division.\\
+Negative date offsets & Retain the source convention; age in years is \(-\texttt{DAYS\_BIRTH}/365.25\).\\
+\bottomrule
+\end{tabularx}
+
+\begin{center}
+\includegraphics[width=0.98\linewidth]{development_distributions.png}
+\figcap{Original development notebook export supplied by the team. Both outcome groups use shared histogram bins; density normalisation separates shape from class size.}
+\end{center}
+The age distributions differ descriptively between outcomes, but overlap substantially. The income display uses \(\log(1+\text{income})\) to make its skewed range readable. The currency unit is not inferred from the values. These exploratory patterns are associations and do not establish causal risk factors or a useful decision rule by themselves.
+
+The source fingerprint and saved partition IDs are checked before model execution. Original data frames are copied before fixed cleaning. The recorded preprocessing helper is applied once to raw inputs: an audit found that applying it twice resets the special-employment indicator. The existing fitted path already uses one pass; a guarded alternative and a synthetic reuse check document this latent defect without altering the historical training source.
+
+\newpage
+\topic{3. Preparation and leakage controls}
+All development candidates share five shuffled stratified folds, seed 42. Each application receives one out-of-fold (OOF) probability from a model fitted without that application's fold. The complete sequence, including learned preprocessing, is fitted separately in every training fold. Repeating the original logistic pipeline reproduces all five recorded baseline fold AUCs exactly.
+
+\subtopic{Fixed row-wise transformations}
+Eight enriched features are computed without target values or statistics estimated across applicants:
+\begin{tabularx}{\linewidth}{@{}p{0.40\linewidth}X@{}}
+\toprule
+Features & Construction\\
+\midrule
+Missing-input count; age in years & Missing count after cleaning; negative birth offset divided by 365.25\\
+Income/credit; annuity/income; credit/annuity & Ratios defined for positive denominators only\\
+Employment duration/age & \((-\texttt{DAYS\_EMPLOYED})/(-\texttt{DAYS\_BIRTH})\)\\
+External-score mean; missing count & Available values among \texttt{EXT\_SOURCE\_1}, \texttt{2}, \texttt{3}\\
+\bottomrule
+\end{tabularx}
+The original employment-code indicator adds one field to the 120 raw predictors. Enriched pipelines add eight more, giving 129 fields before encoding. A fixed row-wise transform differs from a learned median or scaler: only the latter estimates quantities from the training population.
+
+\subtopic{Pipeline-specific preparation}
+\begin{tabularx}{\linewidth}{@{}p{0.23\linewidth}X@{}}
+\toprule
+Pipeline & Preparation fitted within training folds\\
+\midrule
+Logistic & Numerical median imputation, standardisation; categorical missing marker and one-hot encoding with unknown-category handling\\
+Logistic selection & Enriched preparation plus L1-based coefficient ranking, \(C=0.05\); retain at most 100 encoded fields\\
+Random Forest & Numerical median imputation; categorical missing marker and one-hot encoding; no scaling\\
+CatBoost & Preserve numerical NaNs; categorical values supplied as strings with an explicit missing marker; native categorical treatment\\
+\bottomrule
+\end{tabularx}
+L1 ranking does not guarantee that every retained coefficient is nonzero or statistically significant. No oversampling or SMOTE is used. The balanced logistic model changes class weights in the training loss, rather than changing the observed validation prevalence.
+
+\subtopic{Metric definitions}
+ROC-AUC is the primary ranking metric. Average precision (AP) complements it under imbalance and is not trapezoidal PR-AUC. For a fixed threshold, \(\mathrm{precision}=TP/(TP+FP)\) and \(\mathrm{recall}=TP/(TP+FN)\). Probability quality is described by the Brier score,
+\[
+ \mathrm{Brier}=\frac1n\sum_{i=1}^{n}(\hat p_i-y_i)^2,
+\]
+where smaller values are preferable. Fold means and pooled OOF statistics are distinct estimands and are labelled separately. The five fold SDs are descriptive variability, not 95\% confidence intervals.
+
+\newpage
+\topic{4. Algorithms and controlled search}
+The logistic reference estimates
+\[
+ \hat p(x)=\sigma(\beta_0+x^\top\beta),\qquad
+ \sigma(z)=\frac{1}{1+e^{-z}},
+\]
+with L2 regularisation, \(C=1\), \texttt{liblinear} and at most 1,000 iterations. Smaller \(C\) strengthens regularisation. The earlier bounded notebook-03 search compared \(C\in\{0.1,1\}\) and decision trees of depths 3 and 6 across the same five development folds: 20 fits, no final refit. Its best logistic mean AUC was 0.745630, only slightly above the C=1 reference (0.745449).
+
+Milestone 3 compared eight complete pipelines with 40 fits: the reference, enriched, selected and balanced logistic variants; Random Forest depths 12 and 18; and CatBoost depths 4 and 6. Forests used 100 trees, minimum leaf size 50 and square-root feature sampling. Comparing training and validation AUC detects large fit/generalisation gaps, but a small gap alone is not proof of robustness.
+
+\subtopic{CatBoost as the outside-course algorithm}
+The team confirmed that CatBoost was not covered in the course or TDs. The original paper [2] describes ordered categorical target statistics and the distinction between Ordered and Plain boosting. In an ordering, category statistics for a training example depend on preceding examples, limiting use of its own label. Our pipeline explicitly uses \textbf{Plain boosting}; we do not claim to have run Ordered boosting or reproduced all paper experiments.
+
+Gradient boosting adds trees sequentially. In simplified notation,
+\[
+ F_T(x)=F_0(x)+\eta\sum_{t=1}^{T}h_t(x),\qquad
+ \hat p(x)=\sigma(F_T(x)),
+\]
+with binary log loss
+\[
+ \mathcal L=-\frac1n\sum_i\big[y_i\log\hat p_i+(1-y_i)\log(1-\hat p_i)\big].
+\]
+The selected configuration uses 250 iterations, depth 6, learning rate 0.05 and leaf L2 penalty 5. Both CatBoost configurations use two CPU threads and seed 42. No validation-fold or final-test labels are supplied for early stopping. Official documentation supports the implemented parameter meanings [3]. Native categories, missing numerical values and nonlinear interactions make this method relevant to the mixed application table.
+
+\subtopic{Ensembles and interpretation of comparisons}
+Two fixed equal-weight soft-voting combinations average aligned OOF probabilities: enriched logistic + depth-6 CatBoost, and enriched logistic + depth-18 forest + depth-6 CatBoost. No new models or fitted voting weights are needed for this comparison. Diversity does not ensure improvement: the weaker components can dilute a stronger score.
+
+The candidates differ in feature representation and preprocessing. Our results therefore compare complete pipelines, rather than isolating an estimator-only effect. The shared development folds allow controlled comparisons but selecting among them introduces development selection optimism. The reserved test is used later to assess the frozen choice.
+
+\newpage
+\topic{5. Development findings and unsuccessful changes}
+\begin{center}\small\setlength{\tabcolsep}{3.4pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Pipeline & AUC $\pm$ fold SD & AP & Recall & Brier & AUC gap & Fit (s)\\
+\midrule
+CatBoost depth 6 & 0.7594 $\pm$ 0.0011 & 0.2422 & 0.0099 & 0.0679 & 0.0109 & 253.1\\
+CatBoost depth 4 & 0.7563 $\pm$ 0.0014 & 0.2390 & 0.0077 & 0.0680 & 0.0045 & 167.7\\
+Logistic + selection & 0.7486 $\pm$ 0.0034 & 0.2278 & 0.0109 & 0.0685 & 0.0026 & 248.8\\
+Logistic + weighting & 0.7486 $\pm$ 0.0033 & 0.2253 & 0.6792 & 0.2025 & 0.0043 & 169.8\\
+Logistic + features & 0.7486 $\pm$ 0.0032 & 0.2272 & 0.0112 & 0.0685 & 0.0038 & 84.9\\
+Forest depth 18 & 0.7471 $\pm$ 0.0025 & 0.2274 & 0.0000 & 0.0690 & 0.1013 & 407.6\\
+Original logistic & 0.7454 $\pm$ 0.0033 & 0.2205 & 0.0117 & 0.0688 & 0.0038 & 61.4\\
+Forest depth 12 & 0.7448 $\pm$ 0.0031 & 0.2263 & 0.0000 & 0.0693 & 0.0633 & 247.3\\
+\bottomrule
+\end{tabular}\end{center}
+Recall uses threshold 0.5. AP, Brier and timings are fold means; the gap is mean training AUC minus mean validation AUC. Timings belong to the supplied Windows development run, not the later Linux final fit.
+
+\begin{center}
+\includegraphics[width=0.91\linewidth]{model_comparison.png}
+\figcap{Original notebook-04 development comparison export. Error bars show fold SD, not independent confidence intervals.}
+\end{center}
+\subtopic{What did not improve the leading result?}
+Engineered features improve logistic AUC by about 0.0031. Feature selection gives a very similar AUC while increasing mean fit time substantially. Balanced weighting raises recall at threshold 0.5 to 67.92\%, but precision is 16.07\% and Brier worsens to 0.2025: it changes the probability scale, without improving the leading ranking result.
+
+The deeper forest has a 0.1013 training--validation AUC gap and still trails CatBoost. Neither vote improves depth-6 CatBoost: logistic + CatBoost reaches 0.7573 AUC and 0.2397 AP; the three-model vote reaches 0.7568 and 0.2391. We retain CatBoost alone for the final candidate. The original logistic pipeline remains the predeclared reference.
+
+The earlier conditional OOF bootstrap was a development diagnostic only. It held the selected models and threshold fixed and did not correct selection optimism or overlapping fold-training dependence [4]. The final-test analysis below is separate.
+
+\newpage
+\topic{6. Frozen final protocol and uncertainty method}
+Before loading held-out outcomes for evaluation, we recorded the source fingerprint, original partition digests, six executed source hashes, candidate specifications, operating thresholds and inference settings. The protocol digest begins \texttt{9952b9cf2d36904e}. It refuses silent source or choice changes.
+
+\begin{tabularx}{\linewidth}{@{}p{0.35\linewidth}X@{}}
+\toprule
+Predeclared decision & Value\\
+\midrule
+Fit data & All 246,008 development applications only\\
+Estimators & Constant prior; original C=1 logistic; selected depth-6 CatBoost\\
+Primary endpoint & Final-test ROC-AUC; paired CatBoost minus logistic difference\\
+Operating thresholds & 0.5 for all; logistic 0.08577557284163778 and CatBoost 0.08913700115305918 from development\\
+Threshold rationale & Illustrative 65\% pooled OOF recall target, not a business-cost optimum\\
+Uncertainty & 2,000 paired applicant bootstrap resamples within test classes; seed 20261208; nominal 95\% percentile intervals\\
+\bottomrule
+\end{tabularx}
+
+\subtopic{Execution and resumption}
+Each complete fit is saved before final-test loading is allowed. Checkpoints record source hashes, the frozen protocol, software versions and model hashes. The constant prior learns development prevalence; the logistic and CatBoost pipelines are refitted on development only. No new CV search is run. Recorded Windows fit times were 0.74, 181.58 and 519.67 seconds respectively, excluding data loading. The saved records confirm that all fits finished before test evaluation started. These are machine-specific measurements.
+
+The reported run uses Windows 11, Python 3.13.7, NumPy 2.3.5, pandas 2.2.3, SciPy 1.17.0, scikit-learn 1.8.0, Matplotlib 3.10.8, CatBoost 1.2.10, threadpoolctl 3.6.0 and joblib 1.5.3. Its execution key is \texttt{cd613bc7b996042b}. The supplied VS Code notebook contains six executed code cells without recorded errors; its four embedded PNGs match the supplied figure exports byte for byte.
+
+The earlier Linux/Python 3.12.16 reference is retained separately. CatBoost's aggregate ranking scores agree with that reference; logistic AUC differs by about \(5.7\times10^{-6}\). We do not infer the numerical cause from these aggregates. This is reproduction on the same held-out sample, not a second independent validation. The figures below use the team's original Windows exports.
+
+\subtopic{What the intervals mean}
+The same resampled applicant weights are applied to all models, preserving pairing for the primary AUC difference. Resampling within the observed positive and negative classes fixes class counts. Thresholds and fitted models are never reselected in the resamples. A weighted tied-rank calculation is checked against scikit-learn on synthetic fixtures before the real evaluation.
+
+These intervals condition on the fitted models, observed class counts and the chosen random split. They do not measure training/refitting uncertainty, population drift or subgroup performance. AP and precision depend on prevalence; conditioning on class counts removes prevalence variation. No familywise multiplicity adjustment is claimed for secondary endpoints. A degenerate interval for the constant predictor follows from fixing the class counts. No distributional normality assumption or fold-SD-to-CI conversion is used. A later visual-review fix uses a separate stepwise PR renderer; the frozen scoring source, models and all numeric results are unchanged.
+
+\newpage
+\topic{7. Independent final-test ranking results}
+The final test contains 61,503 applications, including 4,965 positive cases. All fitted models were completed before final-test evaluation began. No model specification, threshold, feature or stopping rule was revised using these outcomes.
+
+\begin{center}\small\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Fixed pipeline & ROC-AUC [95\% interval] & AP [95\% interval] & Brier\\
+\midrule
+Constant prior & 0.5000 [0.5000, 0.5000] & 0.0807 [0.0807, 0.0807] & 0.07421\\
+Original logistic & 0.7491 [0.7418, 0.7562] & 0.2310 [0.2215, 0.2417] & 0.06840\\
+CatBoost depth 6 & 0.7625 [0.7555, 0.7695] & 0.2517 [0.2416, 0.2634] & 0.06748\\
+\bottomrule
+\end{tabular}\end{center}
+CatBoost's Brier interval is [0.067029, 0.067901]; logistic's is [0.067952, 0.068827]. All intervals use the conditional bootstrap described above. Full-precision aggregates are retained in the execution exports.
+
+\begin{center}
+\includegraphics[width=\linewidth]{final_curves.png}
+\figcap{Original final-test curve export from the team-executed Windows notebook 06. PR curves are stepwise; legend AP is pooled final-test AP, not a development-fold mean.}
+\end{center}
+
+\begin{tabularx}{\linewidth}{@{}Xrr@{}}
+\toprule
+Paired CatBoost minus original logistic & Difference & 95\% interval\\
+\midrule
+ROC-AUC & +0.013411 & [0.010423, 0.016317]\\
+Average precision & +0.020722 & [0.014877, 0.026843]\\
+Brier score & $-0.000920$ & [$-0.001140$, $-0.000718$]\\
+\bottomrule
+\end{tabularx}
+
+The paired AUC difference is positive across its nominal interval, supporting improved ranking relative to this reference on this split. Overlap between the individual model intervals is not the appropriate paired comparison. Lower Brier and higher AP provide consistent secondary evidence, with the stated conditional and multiplicity limits.
+
+The test AUC is not a classification accuracy of 76\%. Also, development models were fitted to four folds at a time, whereas final models use all development rows. The difference between CV and test point estimates cannot be attributed entirely to better training or entirely to random variation from these results alone.
+
+\newpage
+\topic{8. Frozen operating points and alert burden}
+At threshold 0.5, CatBoost identifies only 53 of the 4,965 positive final-test cases. A different operating point was therefore specified from development OOF predictions: 0.08913700115305918. Its original 65\% development recall target is illustrative and does not guarantee exactly 65\% test recall.
+
+\begin{center}\small\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Final-test measure & CatBoost, 0.5 & CatBoost, frozen & Logistic, frozen\\
+\midrule
+Threshold & 0.500000 & 0.089137 & 0.085776\\
+True positives / false negatives & 53 / 4,912 & 3,260 / 1,705 & 3,253 / 1,712\\
+False positives / true negatives & 37 / 56,501 & 14,927 / 41,611 & 16,189 / 40,349\\
+Precision & 58.89\% & 17.92\% & 16.73\%\\
+Recall & 1.07\% & 65.66\% & 65.52\%\\
+F1 & 0.0210 & 0.2816 & 0.2666\\
+Flagged applications & 90 & 18,187 & 19,442\\
+Flagged share & 0.15\% & 29.57\% & 31.61\%\\
+\bottomrule
+\end{tabular}\end{center}
+
+\begin{center}
+\includegraphics[width=\linewidth]{final_confusion.png}
+\figcap{Original Windows notebook-06 CatBoost final-test confusion matrices. The lower threshold was fixed using development results, not chosen from this test matrix.}
+\end{center}
+
+At the frozen CatBoost threshold, recall has a nominal interval [64.29\%, 66.99\%], precision [17.57\%, 18.29\%] and alert share [29.23\%, 29.91\%]. Approximately 82\% of its alerts are false positives. More detection therefore comes with substantial review burden.
+
+The two independently development-selected thresholds produce similar observed final-test recall. CatBoost flags 1,255 fewer applications, with 1,262 fewer false alerts and seven more detected positives. This is a descriptive comparison at fixed thresholds, not a formal exact-equal-recall comparison. We do not retune either threshold to force matching test recall.
+
+A cost-optimal lending rule would require justified false-negative and false-positive costs, capacity constraints, expected losses and appropriate validation. None is supplied here. The risk flag should not be equated with an automatic refusal or an estimate of financial benefit.
+
+\newpage
+\topic{9. Interpretation and probability diagnostics}
+\begin{center}
+\includegraphics[width=0.88\linewidth]{training_importance.png}
+\figcap{PredictionValuesChange importance from the CatBoost model fitted on development data. No held-out labels are required for these stored-model importances [5].}
+\end{center}
+The mean of available external scores dominates training importance (36.35\%), followed by credit/annuity ratio (7.80\%), \texttt{EXT\_SOURCE\_3} (7.69\%), \texttt{EXT\_SOURCE\_2} (3.67\%) and \texttt{DAYS\_EMPLOYED} (3.41\%). The importance ranking describes model predictions. It does not show a causal effect, and correlated scores and their mean can share importance. Limited source information about the external scores restricts explanation and portability.
+
+\begin{center}
+\includegraphics[width=0.56\linewidth]{final_reliability.png}
+\figcap{Descriptive final-test reliability using ten quantile bins. The diagonal represents matching mean predicted probability and observed positive share [6].}
+\end{center}
+The displayed bin averages and Brier scores help assess probability quality but do not establish perfect calibration at every probability or within every subgroup. No recalibration is fitted after viewing this test. Earlier balanced weighting visibly changed the probability scale, which is why threshold-based recall and ranking should be discussed separately.
+
+\newpage
+\topic{10. Limits, verification and conclusion}
+The test supports better ranking than the original logistic pipeline under the fixed random-split experiment. It does not validate future cohorts, another lender, temporal drift or all applicant subgroups. The application table has substantial missingness and uncertain external-score provenance. Features including age and gender are present; no claim of fair lending or subgroup parity is established. Further development would require a new validation plan and genuinely new evaluation data, because this final test has now been consumed.
+
+\subtopic{AI-assisted work and technical auditing}
+The governance files preserve real request excerpts and separately label polished summaries and the two explicitly adopted AI-assisted final-review prompts. We retain joint credit rather than infer authorship from the account name. No individual prompt, discovery or execution is invented.
+
+Four analytical/technical issues are documented: inconsistent histogram bins (A1), mixed metric/run provenance (A2), a repeated-cleaning indicator loss (A5), and missing validation in a reusable metric helper (A6). A6 reproduces malformed inputs yielding accuracy 2.0; the strict entry point rejects them and matches valid-input reference results over 245 fixtures. The existing OOF loader already validated actual measured vectors, so this defect does not show that the original CV scores were wrong. A further visual review corrected misleading straight-line PR interpolation for the constant predictor (A7), without changing AP or any model choice. Root organisation and calendar errors remain additional workflow history.
+
+The new final workflow passed 16 pre-evaluation software checks covering metric agreement, deterministic resampling, zero paired differences for identical predictions, protocol tampering and the completed-fit gate. Frozen source hashes, original partition digests and raw fingerprints link the final run to the development experiment. The final review reconciles the supplied Windows aggregates and notebook; private model and prediction files were not supplied for a new independent score recomputation. Public exports retain provenance; individual artifacts remain under \texttt{data/}. All historical helper sources and notebooks are preserved. Each author must still prepare to explain the code and the choices personally.
+
+\subtopic{Conclusion}
+The selected CatBoost pipeline improves final AUC by 0.0134 and AP by 0.0207 over the original logistic reference. Its frozen threshold detects roughly two thirds of positive cases while flagging nearly three in ten applicants, most of them false positives. The project demonstrates a measurable ranking improvement and an explicit detection--burden trade-off, with a reproducible experimental boundary and conditional uncertainty. Deployment or financial-value claims would require further evidence.
+
+\subtopic{References and reproducibility sources}
+{\footnotesize
+[1] Home Credit. \emph{Home Credit Default Risk}, labelled application table and supplied column dictionary. \url{https://www.kaggle.com/competitions/home-credit-default-risk}.
+
+[2] Prokhorenkova, L., Gusev, G., Vorobev, A., Dorogush, A. V., and Gulin, A. (2018). \emph{CatBoost: unbiased boosting with categorical features}. NeurIPS 31. \href{https://proceedings.neurips.cc/paper_files/paper/2018/file/14491b756b3a51daac41c24863285549-Paper.pdf}{Original paper}.
+
+[3] CatBoost documentation. \href{https://catboost.ai/docs/en/references/training-parameters/common}{Common training parameters}, consulted for the implemented variant.
+
+[4] Bengio, Y., and Grandvalet, Y. (2004). \emph{No Unbiased Estimator of the Variance of K-Fold Cross-Validation}. JMLR 5, 1089--1105. \url{https://www.jmlr.org/papers/v5/grandvalet04a.html}.
+
+[5] CatBoost documentation. \href{https://catboost.ai/docs/en/concepts/python-reference_catboostclassifier_get_feature_importance}{get\_feature\_importance and PredictionValuesChange}.
+
+[6] scikit-learn 1.8 documentation. \href{https://scikit-learn.org/1.8/modules/calibration.html}{Probability calibration}; \href{https://scikit-learn.org/1.8/modules/model_evaluation.html}{Model evaluation}. The project code and saved exports specify exact scoring and resampling choices.
+}
+\end{document}

@@ -1,0 +1,79 @@
+{
+  "version": 1,
+  "freeze_date": "2026-12-08",
+  "source_sha256": "52e96b895b1112e1c853f670e58372719c8441c5ed1c57ac2f7fad559d784f5f",
+  "development_ids_digest": "311fdecdd2781c3301ec9043d498bdc0d008612f9a4bb8a2e604d1c54aabe3b6",
+  "final_test_ids_digest": "0e0502f5d3982be4ab0750386b7610fab55f5cb001115e3823f42455ed5f271a",
+  "development_rows": 246008,
+  "final_test_rows": 61503,
+  "development_target_digest": "deca30933cf3e3e761b1f2388796a4966180901505bf968aee01d02e8bb15487",
+  "development_features_digest": "e7273b89b8d84633bc90b5dce78ad1a07dc1e47e2c7cfaa163370e39d5a94bd7",
+  "source_hashes": {
+    "preprocessing.py": "21a40cc144f2c2569066a438d9abe98034be84aa4eeada4bf7b8fdbadbdcac3d",
+    "step3_models.py": "cc9543d599a882e6b0e676b7307dfa77e3751bbc5ded93ea21a326c90a7fe7ca",
+    "step3_evaluation.py": "ab245962e7828e59ed2e836350747b73cc21122be9dfbd448f3843f0f7f5ccba",
+    "metric_guardrails.py": "34fcd1fcd30706ede8ce0dd074888439181955e23b5c2190ce8f41e28992e35c",
+    "development_uncertainty.py": "2d330da89bc993ebb1f8e0f99650ebddb23e48f0a9bfe61fea41becd2db19f0b",
+    "step4_final.py": "95f98fe3edf2f912dac73d30da06bfdca916b86b043aa2832af6d5a436452166"
+  },
+  "primary_candidate": "cat_depth_6",
+  "models": [
+    "constant",
+    "lr_reference",
+    "cat_depth_6"
+  ],
+  "specifications": {
+    "constant": {
+      "strategy": "prior"
+    },
+    "lr_reference": {
+      "name": "lr_reference",
+      "family": "logistic",
+      "enriched": false,
+      "selected": false,
+      "balanced": false
+    },
+    "cat_depth_6": {
+      "name": "cat_depth_6",
+      "family": "catboost",
+      "enriched": true,
+      "depth": 6
+    }
+  },
+  "operating_rules": [
+    {
+      "candidate": "constant",
+      "rule": "initial_0.5",
+      "threshold": 0.5
+    },
+    {
+      "candidate": "lr_reference",
+      "rule": "initial_0.5",
+      "threshold": 0.5
+    },
+    {
+      "candidate": "lr_reference",
+      "rule": "development_recall_target",
+      "threshold": 0.08577557284163778
+    },
+    {
+      "candidate": "cat_depth_6",
+      "rule": "initial_0.5",
+      "threshold": 0.5
+    },
+    {
+      "candidate": "cat_depth_6",
+      "rule": "development_recall_target",
+      "threshold": 0.08913700115305918
+    }
+  ],
+  "primary_metric": "Final-test ROC-AUC; paired comparison CatBoost minus logistic reference",
+  "confidence_level": 0.95,
+  "bootstrap_repetitions": 2000,
+  "bootstrap_seed": 20261208,
+  "bootstrap_method": "Paired applicant bootstrap within final-test target classes; fitted models and thresholds fixed",
+  "threads": 2,
+  "training_seed": 42,
+  "test_use": "One frozen-protocol evaluation per execution environment; no tuning after seeing results",
+  "decision_scope": "Illustrative risk flag, not a validated loan approval or credit-loss policy"
+}

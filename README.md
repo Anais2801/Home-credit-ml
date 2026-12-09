@@ -1,54 +1,46 @@
-# Home Credit: payment-difficulty classification
+# Home Credit — final project
+Anaïs Berkowicz and Clémence Morin · ESILV A4 · 2026–2027
 
-**Anaïs Berkowicz and Clémence Morin — ESILV A4, Machine Learning, 2026–2027**
+Predict payment difficulties from the labelled application table. The project compares complete logistic, forest and CatBoost pipelines with a fixed validation boundary.
 
-## Milestone 3 status
+## Current final result
+The development-selected CatBoost depth-6 pipeline achieves final-test ROC-AUC **0.762470** versus **0.749060** for the original logistic reference. Paired difference **0.013411**, nominal conditional 95% interval **[0.010423, 0.016317]**. Its frozen development threshold 0.089137 gives 65.66% final recall and 17.92% precision, with 29.57% of applications flagged.
 
-The authors met and worked together on notebook execution, model comparison, interpretation and report preparation for this stage. Five notebooks contain saved execution outputs; the eight milestone-3 configurations completed all 40 development fits. The depth-6 CatBoost pipeline leads the tested candidates with mean five-fold ROC-AUC **0.759378** and AP **0.242181**. Two equal-weight soft-voting combinations did not improve these observed scores.
+The 61,503-row internal final test was first evaluated under the frozen protocol on 8 December, then the team reproduced that same workflow on Windows on 9 December. The Windows run is the report basis. Both runs use the same test, without new model selection. It is now consumed. It is not the unlabelled Kaggle competition test. No test-driven tuning is authorised by a rerun.
 
-The development-selected CatBoost threshold **0.08913700115305918** reaches 65% pooled development recall with 17.70% precision and 72,942 alerts (29.65%). This is a provisional illustrative operating point, not a validated lending policy. The 61,503-application internal final test has not been evaluated. These development comparisons include selection optimism.
+## Reproduce
+Use Python 3.13.7 for the team's Windows environment or the documented Linux/Python 3.12.16 reference. Install the pinned root requirements and select that virtual environment in VS Code.
+```powershell
+python -m pip install -r requirements.txt
+```
+Put the original Kaggle `application_train.csv` and dictionary in `data/raw/`. Data are not distributed. Start with notebook 01 for the development study. For the frozen final evaluation alone, run **notebook 06** directly: it can restore the original split IDs from the identical raw source without rerunning the 40-fit comparison. Existing local data and checkpoints should be retained.
 
-The English report is `report/Rendu3_Berkowicz_Morin.pdf`; its LaTeX source is included. Milestone-1 and milestone-2 reports are retained as historical deliverables. The team confirmed the milestone-3 submission date as **Sunday 6 December 2026**; this replaces the earlier inferred 11 December date. The group number is not yet available. The final presentation is planned for 11 December; any separate final-upload cutoff must be checked with the teacher.
-
-## Reproduce the workflow
-
-1. Open this repository root in VS Code. Use Python **3.13.7**; create and select a local virtual environment.
-2. Install the pinned packages: `python -m pip install -r requirements.txt`.
-3. Obtain `application_train.csv` and `HomeCredit_columns_description.csv` from the [Home Credit Default Risk dataset](https://www.kaggle.com/competitions/home-credit-default-risk/data). Place the original files in `data/raw/`. Do not edit the source CSV in a spreadsheet.
-4. Run notebooks **01 → 02 → 03 → 04 → 05** in order. Select the same Python environment as their kernel. Save the notebooks after execution.
-5. Notebook 01 creates the split manifest, IDs and row-cleaned development export locally. The training notebooks use raw development rows and apply fixed cleaning once. Do not feed the already-cleaned export into the original cleaning pipeline; audit A5 documents this re-use hazard.
-6. Notebook 04 performs eight configurations × five folds. Completed fold checkpoints are local under `data/processed/step3_cache/`. A partially computed fold must restart; an already completed compatible fold can be reused. Context checks cover the data, executed source, settings and environment.
-7. Notebook 05 requires those local OOF files and validates their IDs, folds and recorded metrics. A Git clone or this delivery archive alone does not include them. Restore your own matching local cache or complete notebook 04 before rerunning 05.
-
-Data, identifiers, individual predictions and checkpoints are excluded from Git and this archive. Saved aggregate CSVs, figures, run metadata and executed notebook outputs remain available for inspection. Keep your existing local `data/` and `.venv/` when applying the update.
-
-## Repository map
-
-| Location | Content |
+| Notebook | Purpose |
 | --- | --- |
-| `notebooks/01_exploration.ipynb` | Data validation, fixed cleaning, development exploration and reserved split |
-| `notebooks/02_baseline.ipynb` | Constant reference and unweighted logistic baseline |
-| `notebooks/03_automl_v01.ipynb` | Four-configuration bounded GridSearchCV; no final refit |
-| `notebooks/04_model_development.ipynb` | Feature ablations, selection, weighting, Random Forest and CatBoost |
-| `notebooks/05_ensemble_evaluation.ipynb` | Verified OOF soft voting, thresholds and probability diagnostics; no fits |
-| `src/` | Exact helper source used by the recorded experiments |
-| `results/step3/` | Per-fold and aggregate model results plus original exported figures |
-| `results/step3/evaluation/` | Ensemble, threshold, reliability and provisional-proposal records |
-| `report/` | Reports 1–3 and milestone-3 LaTeX source |
-| `ai_governance/` | Contributions, technical interaction summaries and evidence-based audits |
+| 01_exploration | Source, original split, quality and development exploration |
+| 02_baseline | Constant and original logistic development CV |
+| 03_automl_v01 | Four-configuration bounded search, 20 fits |
+| 04_model_development | Eight complete pipelines, 40 fold fits with checkpoints |
+| 05_ensemble_evaluation | Aligned OOF voting, thresholds and probability diagnostics |
+| 06_final_evaluation | Frozen refit, held-out evaluation and 2,000 conditional bootstrap resamples |
 
-## Validation and limitations
+Notebook 06 checkpoints each completed model. Only the original logistic and selected CatBoost pipelines need substantive final fits, plus an immediate constant prior. It saves private individual artifacts under ignored `data/`, aggregates under `results/final/`. A source, partition, dependency or protocol mismatch is rejected rather than silently mixed into a cached run.
 
-The review checked all 36 saved code cells across five notebooks: every cell has an execution count and no saved error. Aggregate arithmetic, fold correspondence and source fingerprints agree across recorded files (813 consistency checks). This archive does not contain individual OOF files; their values were checked by the team's locally executed notebook 05, not independently recomputed from missing data during packaging.
+## Outputs and interpretation
+- `report/Rendu4_Berkowicz_Morin.pdf`: comprehensive final English report and LaTeX source.
+- `results/final/protocol.json`: choices frozen before test evaluation.
+- `results/final/runs/cd613bc7b996042b/`: team-supplied Windows outputs used in the final report.
+- `results/final/runs/8fc1a57f00ccdff3/`: earlier assistant-supported Linux reference, retained separately.
+- `results/final/active_run.json`: explicit selection of the report execution, with provenance and verification limits.
+- `presentation/`: ten-minute script, code defence preparation and slide outline. Editable presentation: https://chatgpt.com/space/page_de20ac999e58819186470333d71c9f14
+- `ai_governance/`: contributions, genuine prompt evidence and audited flaws.
 
-The documentation update preserves every executed code cell and saved output, the three executed helper files byte-for-byte, and all supplied PNG figures. It does not fit a model or evaluate the final test. The additional audit script reproduces a cleaning re-use pitfall on explicitly synthetic rows; it does not alter the recorded pipeline.
+The team supplied the executed notebook 06 and matching original aggregate exports on 9 December: Windows 11/Python 3.13.7, run cd613bc7b996042b. All six code cells are executed without recorded errors; the four embedded PNGs match the supplied exported images byte for byte. Editorial corrections update stale Linux narrative/metadata only and preserve all supplied code, execution counts and saved outputs.
 
-All reported model scores are development results. Fold SDs are not confidence intervals. The recall target was chosen during development and has no supplied business-cost justification. Cross-validation is stratified, not temporal; performance across future applicants, institutions and demographic groups has not been established.
+The earlier assistant-supported Linux/Python 3.12.16 reference remains separately documented. The same reserved test and frozen choices underpin both runs, so this reproduction is not a second independent validation sample. CatBoost aggregate ranking scores agree, while logistic AUC differs by about 0.0000057. The public review checks metadata, arithmetic and notebook consistency; private model and prediction files were not supplied for a new independent score recomputation.
 
-AI-assisted implementation and documentation are disclosed in `ai_governance/`. The revised log distinguishes genuine request excerpts from summaries. It includes the two AI-assisted final-review formulations adopted in the shared session and their attributed audit explanations, preserving the team's shared work and the true review scope.
+Intervals condition on the trained models, split and observed class counts. They omit refitting variability, population drift and subgroup guarantees. The threshold reflects an illustrative development recall target, not a validated lending-cost optimum. No loan decision policy or fairness claim follows from these scores.
 
-## Completed conditional uncertainty supplement
+The original development helper bytes, notebook code and saved outputs are retained. The final-stage code uses the strict metric entry point. A separate final_figures.py renderer fixes PR interpolation while preserving frozen scoring-source bytes and all numeric results (audit A7). Governance documents disclose AI drafting and execution support; both students remain responsible for understanding and defending the work.
 
-The team supplied the successful local 1,000-repetition terminal output. Mean-fold AUC is 0.759378 with nominal conditional bounds [0.755994, 0.762977]. At the fixed proposed threshold, pooled recall is 0.650000 with bounds [0.643050, 0.656898], and precision is 0.176976 with bounds [0.175230, 0.178858]. These are conditional development diagnostics, excluding refitting, alternative splits, dependent training and post-selection uncertainty; they are not final-test intervals. Pooled AP 0.241647 differs from mean-fold AP 0.242181. The updated report includes all six metrics.
-
-The included results/step3/uncertainty/conditional_oof_intervals_reported.csv transcribes the six-decimal terminal display. The original full-precision conditional_oof_intervals.csv and environment JSON remain on the execution computer and were not supplied to the review. Their provenance is recorded explicitly; they are not reconstructed as original execution files. No further bootstrap run is needed to reproduce the already supplied output.
+Detailed French instructions: `STEP4_README.md`. Original stage notes remain historical; their “final test unopened” statements apply to those stages only.

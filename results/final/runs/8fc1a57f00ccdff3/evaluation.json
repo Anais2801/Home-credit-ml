@@ -1,0 +1,16 @@
+{
+  "protocol_digest": "9952b9cf2d36904e51e0cd6f362e9350af4b14f3a58e0a290bea5de2e9b72a89",
+  "run_key": "8fc1a57f00ccdff3",
+  "final_test_rows": 61503,
+  "positive_rows": 4965,
+  "positive_prevalence": 0.08072776937710356,
+  "prediction_sha256": "b8fea9bf16c03b191b93838beb9eb2f3df340987a207703bb376c8025686e7ec",
+  "completed_at_utc": "2026-12-08T14:54:01.683380+00:00",
+  "models": [
+    "constant",
+    "lr_reference",
+    "cat_depth_6"
+  ],
+  "test_used_for_tuning": false,
+  "all_fits_on_development_only": true
+}
