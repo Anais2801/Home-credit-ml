@@ -32,7 +32,7 @@ Notebook 06 checkpoints each completed model. Only the original logistic and sel
 - `results/final/runs/cd613bc7b996042b/`: team-supplied Windows outputs used in the final report.
 - `results/final/runs/8fc1a57f00ccdff3/`: earlier assistant-supported Linux reference, retained separately.
 - `results/final/active_run.json`: explicit selection of the report execution, with provenance and verification limits.
-- `presentation/`: ten-minute script, code defence preparation and slide outline. Editable presentation: https://chatgpt.com/space/page_de20ac999e58819186470333d71c9f14
+- `presentation/Soutenance_Berkowicz_Morin.pptx`: the actual presented PowerPoint, preserved unchanged. The folder also contains the initial speaking script, code defence preparation and historical slide outline.
 - `ai_governance/`: contributions, genuine prompt evidence and audited flaws.
 
 The team supplied the executed notebook 06 and matching original aggregate exports on 9 December: Windows 11/Python 3.13.7, run cd613bc7b996042b. All six code cells are executed without recorded errors; the four embedded PNGs match the supplied exported images byte for byte. Editorial corrections update stale Linux narrative/metadata only and preserve all supplied code, execution counts and saved outputs.
@@ -44,3 +44,9 @@ Intervals condition on the trained models, split and observed class counts. They
 The original development helper bytes, notebook code and saved outputs are retained. The final-stage code uses the strict metric entry point. A separate final_figures.py renderer fixes PR interpolation while preserving frozen scoring-source bytes and all numeric results (audit A7). Governance documents disclose AI drafting and execution support; both students remain responsible for understanding and defending the work.
 
 Detailed French instructions: `STEP4_README.md`. Original stage notes remain historical; their “final test unopened” statements apply to those stages only.
+
+## Written clarification after the 11 December presentation
+
+The final report now explains the illustrative recall objective, its precision and alert-burden cost, measured class-composition coefficients and the synthetic matrix-input case that returned accuracy 2.0. It also details AI assistance. This is a documentation revision: model choices, thresholds, frozen source, notebooks and experiment outputs are unchanged.
+
+The actual presented deck is retained at `presentation/Soutenance_Berkowicz_Morin.pptx`. The initial speaking script remains available with the corrected allocation (Anaïs 1–5, Clémence 6–10), without a timing table.

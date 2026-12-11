@@ -33,7 +33,7 @@
 \vspace{6pt}
 {\large Final report · Milestone 4}\par
 \textbf{Anaïs Berkowicz and Clémence Morin}\par
-Updated 9 December 2026 · Presentation planned 11 December 2026
+Revised 11 December 2026 · Incorporating clarification after the oral presentation
 
 \topic{1. Research question and main result}
 Can application-date information rank applicants by the probability of payment difficulties? How do feature construction, model choice and the classification threshold change detection and the number of alerts?
@@ -49,7 +49,7 @@ Original labelled applications / columns & 307,511 / 122\\
 Original predictors after excluding identifier and target & 120\\
 Development applications / positive applications & 246,008 / 19,860\\
 Reserved final-test applications / positive applications & 61,503 / 4,965\\
-Development / final-test positive prevalence & 8.0729\% / 8.0728\%\\
+Development / final-test minority fractions & 0.080729 / 0.080728\\
 \bottomrule
 \end{tabularx}
 
@@ -60,15 +60,23 @@ We worked together on the project, including the milestone-3 notebooks and resul
 
 \newpage
 \topic{2. Development exploration and data quality}
-The class distribution is strongly imbalanced: 226,148 development applications are negative and 19,860 are positive. Predicting zero for every applicant gives 91.93\% accuracy and no detection of payment difficulties. Consequently, accuracy alone is an unsuitable selection criterion.
+The development sample contains 226,148 negative applications and 19,860 positive applications. We describe the class distribution through its measured coefficients, without assigning a severity label:
+\[
+ r_{\min}=\frac{n_{\mathrm{minority}}}{n_{\mathrm{total}}}
+ =\frac{19\,860}{246\,008}=0.080729,
+ \qquad
+ IR=\frac{n_{\mathrm{majority}}}{n_{\mathrm{minority}}}
+ =\frac{226\,148}{19\,860}=11.387.
+\]
+The first coefficient is the minority share of all applications; the second is the majority-to-minority ratio. Predicting zero for every applicant gives accuracy 0.919271 but recall 0. This explains why accuracy alone is unsuitable for selecting a detector of payment difficulties; it does not, by itself, establish an optimal alert threshold.
 
 \begin{tabularx}{\linewidth}{@{}p{0.40\linewidth}X@{}}
 \toprule
 Observed development issue & Treatment and interpretation\\
 \midrule
 67 of 120 inputs contain missing values; 41 exceed 50\% missingness & Keep them in the tested pipelines. Training-fold imputation is used where required; missingness can itself contain predictive information.\\
-44,143 special \texttt{DAYS\_EMPLOYED=365243} values & Replace this special code with NaN and preserve an indicator; it is not an ordinary employment duration.\\
-Two \texttt{CODE\_GENDER=XNA} values & Replace the unknown code with missing, without changing ordinary category values.\\
+44,143 special \texttt{DAYS\_EMPLOYED=365243} values & About 1,000 years, so not a plausible employment duration. Replace with NaN and add an indicator: 1 if this code was present, 0 otherwise. Keep the application.\\
+Two \texttt{CODE\_GENDER=XNA} values & Treat the unknown code as missing. Keep both applications and retain ordinary category values.\\
 Maximum income 117,000,000; no nonpositive income & Inspect the tail; no test-driven trimming rule is introduced. Positive-denominator ratio guards prevent invalid division.\\
 Negative date offsets & Retain the source convention; age in years is \(-\texttt{DAYS\_BIRTH}/365.25\).\\
 \bottomrule
@@ -147,6 +155,8 @@ The selected configuration uses 250 iterations, depth 6, learning rate 0.05 and 
 
 \subtopic{Ensembles and interpretation of comparisons}
 Two fixed equal-weight soft-voting combinations average aligned OOF probabilities: enriched logistic + depth-6 CatBoost, and enriched logistic + depth-18 forest + depth-6 CatBoost. No new models or fitted voting weights are needed for this comparison. Diversity does not ensure improvement: the weaker components can dilute a stronger score.
+
+The oral-slide chart shows five trained pipelines and one fixed voting combination, a selection from the full comparison. The eight fitted configurations still account for 40 fits; neither vote adds a new estimator fit.
 
 The candidates differ in feature representation and preprocessing. Our results therefore compare complete pipelines, rather than isolating an estimator-only effect. The shared development folds allow controlled comparisons but selecting among them introduces development selection optimism. The reserved test is used later to assess the frozen choice.
 
@@ -246,7 +256,12 @@ The test AUC is not a classification accuracy of 76\%. Also, development models 
 
 \newpage
 \topic{8. Frozen operating points and alert burden}
-At threshold 0.5, CatBoost identifies only 53 of the 4,965 positive final-test cases. A different operating point was therefore specified from development OOF predictions: 0.08913700115305918. Its original 65\% development recall target is illustrative and does not guarantee exactly 65\% test recall.
+During development, we fixed the CatBoost threshold at 0.08913700115305918 to target 65\% pooled OOF recall. This choice preceded final-test evaluation. We retain threshold 0.5 as a reference and report both operating points below; the target does not guarantee exactly 65\% recall on a new sample.
+
+\subtopic{Why favour recall in this experiment?}
+Our chosen scenario prioritises detecting payment difficulties for possible further review. A false negative is a real case of difficulty that receives no alert. Higher recall reduces these missed cases, while lower precision means a larger false-alert share. We accepted this burden to study a more sensitive detector than the initial 0.5 cutoff. The 65\% target is an illustrative choice, not a value derived from actual financial costs or an externally mandated requirement.
+
+\textbf{The positive label means payment difficulty, not loan approval.} Lowering the threshold increases risk alerts. If every alert triggered a refusal, it would lead to more refusals, including false alerts on applicants without observed difficulties. We implement no such automatic lending policy and make no empirical claim that a false negative costs more than a false positive.
 
 \begin{center}\small\setlength{\tabcolsep}{6pt}
 \begin{tabular}{@{}lrrr@{}}
@@ -273,8 +288,6 @@ At the frozen CatBoost threshold, recall has a nominal interval [64.29\%, 66.99\
 
 The two independently development-selected thresholds produce similar observed final-test recall. CatBoost flags 1,255 fewer applications, with 1,262 fewer false alerts and seven more detected positives. This is a descriptive comparison at fixed thresholds, not a formal exact-equal-recall comparison. We do not retune either threshold to force matching test recall.
 
-A cost-optimal lending rule would require justified false-negative and false-positive costs, capacity constraints, expected losses and appropriate validation. None is supplied here. The risk flag should not be equated with an automatic refusal or an estimate of financial benefit.
-
 \newpage
 \topic{9. Interpretation and probability diagnostics}
 \begin{center}
@@ -290,18 +303,45 @@ The mean of available external scores dominates training importance (36.35\%), f
 The displayed bin averages and Brier scores help assess probability quality but do not establish perfect calibration at every probability or within every subgroup. No recalibration is fitted after viewing this test. Earlier balanced weighting visibly changed the probability scale, which is why threshold-based recall and ranking should be discussed separately.
 
 \newpage
-\topic{10. Limits, verification and conclusion}
-The test supports better ranking than the original logistic pipeline under the fixed random-split experiment. It does not validate future cohorts, another lender, temporal drift or all applicant subgroups. The application table has substantial missingness and uncertain external-score provenance. Features including age and gender are present; no claim of fair lending or subgroup parity is established. Further development would require a new validation plan and genuinely new evaluation data, because this final test has now been consumed.
+\topic{10. AI assistance and the accuracy-above-one audit}
+\subtopic{Tasks supported by AI and responsibility for the work}
+We worked together on the project. ChatGPT helped draft the validation plan, notebooks and Python helpers, explain model and metric choices, inspect results, prepare synthetic verification cases, and revise the report and presentation material. Claude also assisted the formatting of oral support material. These are disclosed assistance tasks, not independent scientific replications or individual student discoveries.
 
-\subtopic{AI-assisted work and technical auditing}
-The governance files preserve real request excerpts and separately label polished summaries and the two explicitly adopted AI-assisted final-review prompts. We retain joint credit rather than infer authorship from the account name. No individual prompt, discovery or execution is invented.
+The primary reported results come from the supplied team Windows execution of notebook 06 and its original aggregate and figure exports. The earlier ChatGPT-assisted Linux reference is retained separately on the same held-out sample. AI-generated code and prose require checking against the course requirements, executed sources and measured outputs. Our contribution record retains shared work and the module responsibilities, while the prompt log distinguishes exact excerpts from summaries and explicitly adopted formulations.
 
-Four analytical/technical issues are documented: inconsistent histogram bins (A1), mixed metric/run provenance (A2), a repeated-cleaning indicator loss (A5), and missing validation in a reusable metric helper (A6). A6 reproduces malformed inputs yielding accuracy 2.0; the strict entry point rejects them and matches valid-input reference results over 245 fixtures. The existing OOF loader already validated actual measured vectors, so this defect does not show that the original CV scores were wrong. A further visual review corrected misleading straight-line PR interpolation for the constant predictor (A7), without changing AP or any model choice. Root organisation and calendar errors remain additional workflow history.
+\subtopic{What produced the reported ``200\% accuracy''?}
+Audit A6 concerns a reusable metric helper, \texttt{operating\_point}. Its original input checks did not require a one-dimensional vector. A deliberately malformed synthetic test passed these two-dimensional arrays at threshold 0.5:
+\[
+ y=\begin{bmatrix}0&1\\0&1\end{bmatrix},\qquad
+ p=\begin{bmatrix}0.1&0.9\\0.1&0.9\end{bmatrix},\qquad
+ \hat y=\begin{bmatrix}0&1\\0&1\end{bmatrix}.
+\]
+The function counted four correct cells but divided by \texttt{len(y)}, which counts only the two rows:
+\[
+ \text{incorrect calculation}=\frac{4\ \text{correct cells}}{2\ \text{rows}}=2.0=200\%.
+\]
+This violates the definition of accuracy. With one prediction per observation, the numerator cannot exceed the number of observations. The failure was an accepted invalid array shape and an inconsistent denominator, not a model achieving 200\% accuracy or a percentage-formatting error.
 
-The new final workflow passed 16 pre-evaluation software checks covering metric agreement, deterministic resampling, zero paired differences for identical predictions, protocol tampering and the completed-fit gate. Frozen source hashes, original partition digests and raw fingerprints link the final run to the development experiment. The final review reconciles the supplied Windows aggregates and notebook; private model and prediction files were not supplied for a new independent score recomputation. Public exports retain provenance; individual artifacts remain under \texttt{data/}. All historical helper sources and notebooks are preserved. Each author must still prepare to explain the code and the choices personally.
+\subtopic{Correction, verification and effect on reported scores}
+The corrected entry point, \texttt{src/metric\_guardrails.py}, rejects matrices and requires nonempty aligned one-dimensional vectors, binary labels, finite probabilities in $[0,1]$ and a valid scalar threshold. It rejects the malformed example rather than silently flattening it. For valid inputs, it retains the original metric computation.
+
+\texttt{ai\_governance/verify\_metric\_guardrails.py} reproduces the 2.0 failure on synthetic rows, checks invalid-input rejection and compares valid results with scikit-learn over 245 recorded fixture checks. The actual notebook-05 OOF loader already validates the measured vectors. The synthetic failure therefore does not show that the reported CV tables are wrong. We preserve the original executed helper and add the strict wrapper so that source fingerprints and fitted checkpoints remain reproducible. No model is retrained for this audit.
+
+Other documented cases cover histogram bins (A1), mixed metric/run provenance (A2) and repeated cleaning erasing an indicator (A5). A later PR-curve rendering correction (A7) leaves probabilities, AP and all model choices unchanged. The governance files retain the examples, corrections and evidence.
+
+\newpage
+\topic{11. Limits, verification and conclusion}
+The reserved test supports better ranking than the original logistic pipeline under the fixed random-split experiment. It does not validate future cohorts, another lender, temporal drift or all applicant subgroups. The application table has substantial missingness and uncertain external-score provenance. Features including age and gender are present; no claim of fair lending or subgroup parity is established. Further model development requires a new validation plan and genuinely new evaluation data, because this final test has now been consumed.
+
+\subtopic{Scope of the recorded verification}
+The final workflow passed 16 pre-evaluation software checks covering metric agreement, deterministic resampling, zero paired differences for identical predictions, protocol tampering and the completed-fit gate. Frozen source hashes, partition digests and raw fingerprints link the final run to the development experiment. A further 54 read-only source and aggregate consistency checks verify the selected Windows records, confusion-count arithmetic and frozen thresholds. These checks do not refit models or reopen applicant data.
+
+The aggregate review reconciles the supplied Windows notebook and exports; private model and prediction files were not supplied for a new independent score recomputation. Public exports retain provenance; individual artifacts remain under \texttt{data/}. Our explanation of the metric-helper error is based on explicit synthetic fixtures, not a hidden alteration of the measured results.
 
 \subtopic{Conclusion}
-The selected CatBoost pipeline improves final AUC by 0.0134 and AP by 0.0207 over the original logistic reference. Its frozen threshold detects roughly two thirds of positive cases while flagging nearly three in ten applicants, most of them false positives. The project demonstrates a measurable ranking improvement and an explicit detection--burden trade-off, with a reproducible experimental boundary and conditional uncertainty. Deployment or financial-value claims would require further evidence.
+The selected CatBoost pipeline improves final AUC by 0.0134 and AP by 0.0207 over the original logistic reference. Its frozen threshold detects roughly two thirds of positive cases while flagging nearly three in ten applicants, most of them false positives. Prioritising recall limits missed difficulties but increases the alert burden; precision measures the reliability of those alerts, not detection of the negative class. The chosen operating point is illustrative. Actual lending costs, review capacity and subgroup validation would be needed before an operational decision rule could be justified.
+
+The written clarification after the 11 December presentation describes the observed class coefficients, the recall--precision rationale and the synthetic 200\% accuracy case. It does not introduce new model choices or final-test tuning.
 
 \subtopic{References and reproducibility sources}
 {\footnotesize

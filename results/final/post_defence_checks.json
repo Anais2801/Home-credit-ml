@@ -1,0 +1,18 @@
+{
+  "review_date": "2026-12-11",
+  "purpose": "Written clarification after the defence; no new model selection",
+  "new_model_fits": 0,
+  "raw_applicant_data_loaded": false,
+  "synthetic_guardrail_checks": 245,
+  "synthetic_matrix_accuracy_reproduced": 2.0,
+  "strict_invalid_input_rejection_verified": true,
+  "final_source_and_aggregate_checks": 54,
+  "preserved_experiment_files": 48,
+  "actual_presented_deck_preserved_byte_for_byte": true,
+  "development_class_coefficients": {
+    "minority_over_total": 0.08072908198107379,
+    "majority_over_minority": 11.38710976837865
+  },
+  "threshold_scope": "The original illustrative 65% development recall target remains unchanged; no financial-cost optimum claimed",
+  "scope_limit": "Synthetic software checks and source/aggregate arithmetic do not independently recompute scores from private applicant predictions"
+}

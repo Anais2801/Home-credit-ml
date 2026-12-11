@@ -49,7 +49,7 @@ The shared session supplied the completed 1,000-repetition conditional OOF boots
 
 Both authors authorised continuation of the shared project. The team specified approximately ten minutes for the presentation and raised the need to begin computation early because previous cells were slow. The final work therefore uses two substantive development-only refits with per-model checkpoints, rather than a new 40-fit search.
 
-Accountability for the four modules remains shared in practice, with Anaïs responsible for explaining data preparation and advanced model development, and Clémence responsible for explaining the baseline/search and evaluation/reporting. This is a division of oral and technical responsibility, not a claim that either independently wrote all code. The proposed common presentation allocates slides 1–6 to Anaïs and 7–10 to Clémence, about five minutes each. Each also prepares the required individual code walkthrough.
+Accountability for the four modules remains shared in practice, with Anaïs responsible for explaining data preparation and advanced model development, and Clémence responsible for explaining the baseline/search and evaluation/reporting. This is a division of oral and technical responsibility, not a claim that either independently wrote all code. The original proposed slide allocation was subsequently revised: the retained script allocates slides 1–5 to Anaïs and 6–10 to Clémence. Each also prepares the required individual code walkthrough.
 
 ChatGPT drafted the new helper and notebook, ran pre-evaluation software checks, verified the original data and split identities, froze the final protocol, and executed the final Linux/Python 3.12.16 reference. It generated the aggregate figures, report and presentation materials. The final model fits and test scores are actual execution evidence; they are not attributed to an unperformed independent student run. No new student-machine reproduction, oral rehearsal or submission is claimed at preparation time.
 
@@ -66,3 +66,7 @@ ChatGPT performed consistency checks and editorial updates to the report, slides
 ## Stage-4 requests and shared work
 
 The stage-4 requests are recorded concisely in PROMPT_LOG.md: Anaïs for preparation, fixed final training and checkpoints; Clémence for interpreting and reconciling results and updating final documents. The journal summarises these requests alongside original message excerpts. Project decisions and work remain shared. Execution evidence is the supplied Windows notebook and results folder.
+
+## Post-defence documentation review — 11 December 2026
+
+Anaïs relayed the teacher's feedback in the shared conversation and supplied the actual presented PowerPoint and oral-script document. The written report now clarifies the recall objective, false-alert burden, measured class coefficients, AI assistance and the synthetic accuracy-2.0 error. The team chose to retain the initial speaking script rather than the alternative formatted oral document. Claude's formatting assistance for oral-support material is disclosed in the prompt log and report. ChatGPT performed the documentation revision and consistency review. No independent new student test execution or authorship is inferred from this editorial work. The original notebook outputs, fitted-model choices and thresholds are preserved.

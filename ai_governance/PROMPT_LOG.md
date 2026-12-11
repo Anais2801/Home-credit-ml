@@ -1,6 +1,6 @@
 # Critical AI interactions — development and final-stage record
 
-Anaïs Berkowicz and Clémence Morin — updated 9 December 2026.
+Anaïs Berkowicz and Clémence Morin — updated 11 December 2026.
 
 ## Recording convention
 
@@ -134,3 +134,21 @@ Avant de finaliser le rapport, vérifie que les calculs de précision et de rapp
 **Response and verification:** the legacy metric helper accepts probabilities outside [0,1] and incorrect target/array formats; a two-dimensional example produces accuracy 2.0. The strict wrapper rejects these inputs and matches scikit-learn and the original valid-input results over 245 fixture checks. The final review also reconciled all supplied threshold-table metrics with their confusion counts and recomputed means/sample SDs from the five fold records.
 
 **Decision and evidence:** use the strict wrapper for independent metric reuse and the conditional uncertainty entry point. The current OOF loader already validates the original measured predictions, so the invalid-input example is not evidence that the measured scores are wrong. Mean-fold AP (0.242181) and pooled AP (0.241647) are labelled separately. The 1,000-repetition intervals hold the models, candidate, threshold and strata fixed; they omit refitting, split variation, overlapping-training dependence and selection optimism. See audit A6 and results/policy_review/approved_prompt_review.json. No model was refitted and no final-test data were evaluated.
+
+## Post-defence follow-up — written clarification, 11 December 2026
+
+Anaïs supplied the instructor feedback in the shared project conversation. The project work and final report remain joint. This follow-up extends the existing final-stage review rather than creating a fabricated historical prompt.
+
+**Exact excerpts of the revision request (French):**
+```text
+pour le rendu final, il faut bien qu'on justifie pourquoi on a decidé de prioriser le recal plutot que la precision
+```
+```text
+aussi le moment ou j'ai dit a l'oral 200% pour l'accuracy en bug faudrait bien l'expliquer
+```
+
+**Request summary:** use the actual presented PowerPoint and retain the initial speaking script. Explain the illustrative recall objective and its false-alert burden, describe class composition using minority/total and majority/minority coefficients, disclose AI tasks and explain the synthetic matrix-input accuracy failure.
+
+**Recorded response and scope:** revise the written report without changing frozen source, models, thresholds, notebook outputs or numeric experiment records. Retain the supplied presentation byte for byte as the oral record. Reproduce audit A6 on synthetic inputs and check the strict guard; reconcile the final aggregates through the existing read-only verifier. No new test-driven tuning or financial cost assumption is introduced.
+
+**Additional AI-use disclosure:** the team reported using Claude for formatting oral-support material, including an alternative document with speaking times. Its original prompts were not supplied in this conversation and are not reconstructed as exact quotations. The team requested retention of the initial ChatGPT-assisted script instead. The actually presented PowerPoint is preserved as supplied; its upload alone does not establish who authored every slide. ChatGPT's contribution covers protocol and code drafts, explanations, checks, report revisions and oral preparation as recorded above.

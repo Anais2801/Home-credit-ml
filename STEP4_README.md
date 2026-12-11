@@ -30,12 +30,11 @@ La cellule 5 calcule 2 000 rééchantillonnages sans réentraîner. Une fois ter
 ## Données d'un nouveau clone
 Mettre le fichier original `application_train.csv` dans `data/raw/`. Si les identifiants de partition manquent, notebook 06 restaure exactement le split original à partir de la source identique. Ce processus ne calcule aucun score et ne lance pas l'ancienne recherche. Il refuse toute source ou partition différente.
 
-## Soutenance du vendredi 11 décembre
-- Ouvrir le support : https://chatgpt.com/space/page_de20ac999e58819186470333d71c9f14
-- Répartition proposée, à adapter ensemble : Anaïs diapositives 1–6, Clémence 7–10, environ cinq minutes chacune.
-- Lire `presentation/Script_Soutenance_10min.md` puis répéter à voix haute avec chronomètre. Les durées sont des cibles, pas un enregistrement réel.
-- Préparer aussi chaque défense individuelle de trois minutes avec `presentation/Defense_Code_QA.md`.
-- Le support est modifiable dans la présentation liée ; exporter en PowerPoint (.pptx) depuis son menu avant la séance, puis enregistrer en PDF dans PowerPoint si nécessaire. Aucun fichier PowerPoint exporté n'est prétendu fourni dans ce ZIP.
+## Documents de la soutenance du vendredi 11 décembre
+- Le PowerPoint réellement présenté est `presentation/Soutenance_Berkowicz_Morin.pptx`. Il est conservé sans modification.
+- Le script initial est conservé : Anaïs diapositives 1–5, Clémence 6–10, sans tableau de temps de parole.
+- Le rapport final explique les remarques reçues après la présentation. Le script reste un support oral ; il ne remplace pas le rapport corrigé.
+- `presentation/Slides_Outline.md` et `Defense_Code_QA.md` restent des supports de préparation historiques. Le lien vers une ancienne présentation ne désigne pas le PowerPoint final retenu.
 
 ## Fichiers à remettre
 Le rapport final est `report/Rendu4_Berkowicz_Morin.pdf`, avec sa source LaTeX. L'archive complète contient code, notebooks, rapports, résultats agrégés et gouvernance. Données brutes, identifiants individuels, prédictions et modèles entraînés ne sont pas inclus.
@@ -45,7 +44,10 @@ Le numéro de groupe n'a toujours pas été communiqué. Dès réception, utilis
 ## Avant le dépôt
 Vérifier ensemble le rapport et les entrées de gouvernance. Les formulations attribuées P5/P6 sont signalées comme assistées et adoptées en commun : ne pas les présenter comme des textes indépendants si ce n'est pas le cas. La politique demande une contribution personnelle de chaque étudiante ; chacune doit réellement pouvoir expliquer et assumer son entrée et son module.
 
-La reproduction Windows est terminée. Il reste à relire ensemble les documents, répéter l'oral, exporter le support et appliquer le nom final avec le vrai numéro de groupe. Aucun dépôt Moodle ou push GitHub de cette étape n'a été effectué automatiquement.
+La reproduction Windows est terminée. La soutenance a eu lieu et le PowerPoint présenté est inclus. Il reste à relire les documents corrigés, appliquer le nom final avec le vrai numéro de groupe et effectuer le dépôt. Aucun dépôt Moodle ou push GitHub de cette étape n'a été effectué automatiquement.
 
 ## Mise en ligne et dépôt
 Une fois les fichiers remplacés, suivre `GITHUB_STEP4.txt` : contrôler `git status --short`, indexer les fichiers attendus, lire le résumé des changements, puis commit et push. Le ZIP lui-même ne doit pas être ajouté au dépôt. Le push et le dépôt Moodle restent à effectuer par l'équipe.
+
+## Vérification des consignes — 11 décembre
+Le détail est dans `results/final/submission_checklist.md`. Les éléments scientifiques et les fichiers requis sont présents. Le nom officiel du ZIP et du PDF reste à compléter si un numéro de groupe est communiqué. Le contrôle documentaire ne certifie pas la compréhension individuelle, l'auteur personnel de chaque entrée ni l'acceptation du dépôt par Moodle.
