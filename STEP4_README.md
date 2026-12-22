@@ -1,53 +1,27 @@
-# Étape 4 — test final et soutenance
-Anaïs Berkowicz et Clémence Morin — 9 décembre 2026
+# Final evaluation — reproduction guide
 
-## Ce qui est terminé
-- Le protocole a été figé avant l'évaluation : source et partitions originales, modèles, seuils et bootstrap.
-- Les modèles ont été entraînés sur les 246 008 dossiers de développement : constante, régression logistique d'origine, CatBoost profondeur 6.
-- Le test réservé de 61 503 dossiers a été évalué. Il est désormais consommé : aucun nouveau réglage à partir de ces résultats.
-- Notebook 06 exécuté, rapport final en anglais, support de dix diapositives et texte oral préparés.
-- Résultats Windows retenus : AUC CatBoost 0,762470, logistique 0,749060. Seuil CatBoost 0,089137 : rappel 65,66 %, précision 17,92 %, 18 187 alertes.
+The completed Windows run uses Python 3.13.7 and the pinned root requirements. Notebook 06 contains six executed code cells and the saved final outputs. Reading or updating the report does not require rerunning model training.
 
-## Appliquer la mise à jour finale
-1. Décompresser la mise à jour dans un dossier séparé. Copier son **contenu** dans la racine existante de Home-credit-ml, en acceptant les remplacements. Garder `data/` et `.venv/`. Ne pas placer le ZIP lui-même dans le projet.
-2. Vos dépendances sont déjà installées et votre exécution est terminée : aucune réinstallation ni relance ne sont nécessaires. Pour une installation neuve seulement :
-```powershell
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-```
-3. Pour votre projet déjà exécuté, ouvrir le notebook 06 pour vérifier ses sorties enregistrées, sans le relancer. Sur un nouveau clone seulement, sélectionner le bon environnement puis exécuter dans l'ordre. Les notebooks 03–05 ne sont pas nécessaires pour reproduire le protocole final.
+## From a fresh clone
 
-**Votre exécution Windows est terminée et vérifiée.** Le notebook enregistré et le ZIP original de résultats ont été reçus. Ils utilisent Python 3.13.7 et la clé `cd613bc7b996042b`. Le rapport et les graphiques utilisent désormais cette exécution. La référence Linux antérieure est conservée séparément ; les choix restent identiques et le même test a été utilisé. Ce n'est pas un deuxième échantillon de validation indépendant.
+1. Install `requirements.txt` in a Python environment and select it as the notebook kernel.
+2. Obtain the original Kaggle application table and column dictionary and place them in `data/raw/`.
+3. Open `notebooks/06_final_evaluation.ipynb` and execute its cells in order. The loader can restore the original stratified split from the identical raw source; notebooks 03–05 do not need to be rerun for this fixed final protocol.
 
-Après cette mise à jour documentaire, **aucun calcul ne doit être relancé**. Le code du notebook, ses sorties et vos sauvegardes sont conservés. Une ancienne note Linux dans l'introduction et les métadonnées a été actualisée pour décrire correctement vos sorties Windows.
+The protocol retains the original logistic pipeline, the development-selected CatBoost depth-6 pipeline and a constant prior. Thresholds, preprocessing and bootstrap settings are fixed before evaluation. The selected CatBoost threshold is 0.08913700115305918, chosen for an illustrative 65% pooled development recall target.
 
-## Temps et reprise
-La cellule 3 est la seule cellule d'entraînement. Votre exécution Windows a pris environ 182 secondes pour la logistique et 520 secondes pour CatBoost, sans compter le chargement. Ces entraînements sont terminés et sauvegardés ; les durées Linux précédentes étaient distinctes.
+## Checkpoints and computation
 
-Chaque modèle terminé est enregistré sous `data/processed/final_artifacts/`. Après interruption, réexécuter le notebook réutilise les sauvegardes compatibles. Un modèle interrompu avant sa sauvegarde doit recommencer. Une veille ou une fermeture d'ordinateur ne garantit pas la poursuite d'une cellule. Si vous devez fermer, sauvegardez le notebook et conservez le dossier `data/` ; la reprise se fait ensuite grâce aux checkpoints.
+Completed fits are saved under `data/processed/final_artifacts/` and reused when their recorded source, split, dependencies and protocol match. An interrupted fit that was not saved must restart. In the recorded Windows run, logistic regression took approximately 182 seconds and CatBoost 520 seconds. The 2,000 bootstrap resamples use fixed predictions without refitting. Existing compatible bootstrap outputs are reused.
 
-La cellule 5 calcule 2 000 rééchantillonnages sans réentraîner. Une fois terminée, son résultat est réutilisé. Les sources figées sont contrôlées : ne modifiez pas les anciens helpers ou les seuils pour contourner un contrôle.
+Keep the local `data/` directory to preserve checkpoints. Raw applicant data, split identifiers, individual predictions and fitted models are excluded from Git. Public aggregate results are under `results/final/`.
 
-## Données d'un nouveau clone
-Mettre le fichier original `application_train.csv` dans `data/raw/`. Si les identifiants de partition manquent, notebook 06 restaure exactement le split original à partir de la source identique. Ce processus ne calcule aucun score et ne lance pas l'ancienne recherche. Il refuse toute source ou partition différente.
+## Interpretation
 
-## Documents de la soutenance du vendredi 11 décembre
-- Le PowerPoint réellement présenté est `presentation/Soutenance_Berkowicz_Morin.pptx`. Il est conservé sans modification.
-- Le script initial est conservé : Anaïs diapositives 1–5, Clémence 6–10, sans tableau de temps de parole.
-- Le rapport final explique les remarques reçues après la présentation. Le script reste un support oral ; il ne remplace pas le rapport corrigé.
-- `presentation/Slides_Outline.md` et `Defense_Code_QA.md` restent des supports de préparation historiques. Le lien vers une ancienne présentation ne désigne pas le PowerPoint final retenu.
+The report uses the Windows run identified by `results/final/active_run.json`. It reaches ROC-AUC 0.762470 for CatBoost and 0.749060 for logistic regression. The final test was first evaluated on 8 December in the ChatGPT-executed Linux run. The Windows run on 9 December reproduced the same fixed protocol, using the same sample without retuning. These two executions are not independent validation samples.
 
-## Fichiers à remettre
-Le rapport final est `report/Rendu4_Berkowicz_Morin.pdf`, avec sa source LaTeX. L'archive complète contient code, notebooks, rapports, résultats agrégés et gouvernance. Données brutes, identifiants individuels, prédictions et modèles entraînés ne sont pas inclus.
+The test has now been evaluated. A rerun reproduces the fixed experiment; it must not be used to select new models or thresholds. Intervals condition on the trained models and observed class counts. Actual lending costs, temporal robustness and subgroup fairness were not validated.
 
-Le numéro de groupe n'a toujours pas été communiqué. Dès réception, utiliser le nom demandé `Group_XX_DS_Project.zip` et le PDF final `report/Report_Group_XX.pdf`, avec le vrai numéro. La date de soutenance du 11 décembre est connue ; aucune heure limite de dépôt n'est inventée.
+## Report figures
 
-## Avant le dépôt
-Vérifier ensemble le rapport et les entrées de gouvernance. Les formulations attribuées P5/P6 sont signalées comme assistées et adoptées en commun : ne pas les présenter comme des textes indépendants si ce n'est pas le cas. La politique demande une contribution personnelle de chaque étudiante ; chacune doit réellement pouvoir expliquer et assumer son entrée et son module.
-
-La reproduction Windows est terminée. La soutenance a eu lieu et le PowerPoint présenté est inclus. Il reste à relire les documents corrigés, appliquer le nom final avec le vrai numéro de groupe et effectuer le dépôt. Aucun dépôt Moodle ou push GitHub de cette étape n'a été effectué automatiquement.
-
-## Mise en ligne et dépôt
-Une fois les fichiers remplacés, suivre `GITHUB_STEP4.txt` : contrôler `git status --short`, indexer les fichiers attendus, lire le résumé des changements, puis commit et push. Le ZIP lui-même ne doit pas être ajouté au dépôt. Le push et le dépôt Moodle restent à effectuer par l'équipe.
-
-## Vérification des consignes — 11 décembre
-Le détail est dans `results/final/submission_checklist.md`. Les éléments scientifiques et les fichiers requis sont présents. Le nom officiel du ZIP et du PDF reste à compléter si un numéro de groupe est communiqué. Le contrôle documentaire ne certifie pas la compréhension individuelle, l'auteur personnel de chaque entrée ni l'acceptation du dépôt par Moodle.
+`python report/render_report_figures.py` redraws the model-comparison labels and the reliability view using the saved CSV aggregates. It performs no fitting or metric recalculation. The original notebook graphs and numeric records remain available under `results/`. Compile the report's `.tex` source from the `report/` directory after creating these views.

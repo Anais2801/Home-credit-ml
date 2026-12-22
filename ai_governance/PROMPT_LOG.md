@@ -1,6 +1,6 @@
 # Critical AI interactions — development and final-stage record
 
-Anaïs Berkowicz and Clémence Morin — updated 11 December 2026.
+Anaïs Berkowicz and Clémence Morin — updated 22 December 2026.
 
 ## Recording convention
 
@@ -152,3 +152,9 @@ aussi le moment ou j'ai dit a l'oral 200% pour l'accuracy en bug faudrait bien l
 **Recorded response and scope:** revise the written report without changing frozen source, models, thresholds, notebook outputs or numeric experiment records. Retain the supplied presentation byte for byte as the oral record. Reproduce audit A6 on synthetic inputs and check the strict guard; reconcile the final aggregates through the existing read-only verifier. No new test-driven tuning or financial cost assumption is introduced.
 
 **Additional AI-use disclosure:** the team reported using Claude for formatting oral-support material, including an alternative document with speaking times. Its original prompts were not supplied in this conversation and are not reconstructed as exact quotations. The team requested retention of the initial ChatGPT-assisted script instead. The actually presented PowerPoint is preserved as supplied; its upload alone does not establish who authored every slide. ChatGPT's contribution covers protocol and code drafts, explanations, checks, report revisions and oral preparation as recorded above.
+
+## Final editorial follow-up — 22 December 2026
+
+The shared conversation requested first-person report wording, less repeated execution provenance, shorter traceability details, readable model labels and a closer view of the calibration points. It also requested removal or cleaning of obsolete publishing notes and consistent identification of the main technical audit cases. This is a presentation and documentation revision using recorded aggregate results; the model choices, thresholds, source used for fitting, notebook outputs and numeric scores are preserved. The report retains disclosure of ChatGPT and Claude assistance.
+
+The final wording review also requested an explicit account of the first Linux test evaluation and its Windows reproduction, removal of ambiguous independent-result wording, disclosure of the gender-related limitation, and a report reference to the reproducible figure-rendering script. These clarifications do not introduce new evaluation data, model selection or a fairness experiment.

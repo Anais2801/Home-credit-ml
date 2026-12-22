@@ -1,52 +1,53 @@
-# Home Credit — final project
+# Home Credit — predicting payment difficulties
 Anaïs Berkowicz and Clémence Morin · ESILV A4 · 2026–2027
 
-Predict payment difficulties from the labelled application table. The project compares complete logistic, forest and CatBoost pipelines with a fixed validation boundary.
+**Project repository:** https://github.com/Anais2801/Home-credit-ml
 
-## Current final result
-The development-selected CatBoost depth-6 pipeline achieves final-test ROC-AUC **0.762470** versus **0.749060** for the original logistic reference. Paired difference **0.013411**, nominal conditional 95% interval **[0.010423, 0.016317]**. Its frozen development threshold 0.089137 gives 65.66% final recall and 17.92% precision, with 29.57% of applications flagged.
+We compare logistic regression, Random Forest, CatBoost and fixed voting combinations on the labelled Home Credit application table. Our objective is to rank payment-difficulty risk and examine the trade-off between detected cases and false alerts.
 
-The 61,503-row internal final test was first evaluated under the frozen protocol on 8 December, then the team reproduced that same workflow on Windows on 9 December. The Windows run is the report basis. Both runs use the same test, without new model selection. It is now consumed. It is not the unlabelled Kaggle competition test. No test-driven tuning is authorised by a rerun.
+## Main result
 
-## Reproduce
-Use Python 3.13.7 for the team's Windows environment or the documented Linux/Python 3.12.16 reference. Install the pinned root requirements and select that virtual environment in VS Code.
+The selected CatBoost depth-6 pipeline achieves final-test ROC-AUC **0.762470**, compared with **0.749060** for the original logistic reference. The paired difference is **0.013411**, with a nominal conditional 95% interval **[0.010423, 0.016317]**. At the threshold fixed during development, CatBoost detects **65.66%** of positive cases, with **17.92%** precision and **29.57%** of applications flagged.
+
+The final test contains 61,503 applications and was excluded from development model and threshold selection. It has now been evaluated. These results do not authorise further tuning on that test, and the threshold is an illustrative operating point rather than a validated lending policy.
+
+## Report and presentation
+
+- `report/Rendu4_Berkowicz_Morin.pdf`: final English report; the matching `.tex` file is its editable LaTeX source.
+- `report/figures/`: readable report views drawn from saved aggregate results. Recreate them with `python report/render_report_figures.py`; the original notebook exports remain under `results/`.
+- `presentation/Soutenance_Berkowicz_Morin.pptx`: the PowerPoint actually presented on 11 December.
+- `presentation/Script_Soutenance_10min.pdf`: the initial speaking script. The slide outline and code-QA files are preparation material.
+- `ai_governance/`: contributions, critical AI interactions and the error audit, including code and evidence for the corrections.
+
+## Reproduce the workflow
+
+Our final run used Windows 11 and Python 3.13.7. Install the exact direct dependencies:
+
 ```powershell
 python -m pip install -r requirements.txt
 ```
-Put the original Kaggle `application_train.csv` and dictionary in `data/raw/`. Data are not distributed. Start with notebook 01 for the development study. For the frozen final evaluation alone, run **notebook 06** directly: it can restore the original split IDs from the identical raw source without rerunning the 40-fit comparison. Existing local data and checkpoints should be retained.
+
+Obtain `application_train.csv` and `HomeCredit_columns_description.csv` from the [Home Credit Default Risk dataset](https://www.kaggle.com/competitions/home-credit-default-risk) and place them in `data/raw/`. Raw data, individual predictions and fitted models are not distributed in this repository. Select the corresponding Python environment when opening the notebooks.
 
 | Notebook | Purpose |
 | --- | --- |
-| 01_exploration | Source, original split, quality and development exploration |
-| 02_baseline | Constant and original logistic development CV |
+| 01_exploration | Source checks, fixed split, data quality and development exploration |
+| 02_baseline | Constant and original logistic development cross-validation |
 | 03_automl_v01 | Four-configuration bounded search, 20 fits |
 | 04_model_development | Eight complete pipelines, 40 fold fits with checkpoints |
 | 05_ensemble_evaluation | Aligned OOF voting, thresholds and probability diagnostics |
-| 06_final_evaluation | Frozen refit, held-out evaluation and 2,000 conditional bootstrap resamples |
+| 06_final_evaluation | Fixed final refits, held-out evaluation and 2,000 conditional bootstrap resamples |
 
-Notebook 06 checkpoints each completed model. Only the original logistic and selected CatBoost pipelines need substantive final fits, plus an immediate constant prior. It saves private individual artifacts under ignored `data/`, aggregates under `results/final/`. A source, partition, dependency or protocol mismatch is rejected rather than silently mixed into a cached run.
+For the final protocol alone, notebook 06 can restore the original split identifiers from the identical raw source without rerunning the earlier model search. It saves each completed fit and reuses compatible checkpoints. A source, partition, dependency or protocol mismatch is rejected. Detailed final-run instructions are in `STEP4_README.md`.
 
-## Outputs and interpretation
-- `report/Rendu4_Berkowicz_Morin.pdf`: comprehensive final English report and LaTeX source.
-- `results/final/protocol.json`: choices frozen before test evaluation.
-- `results/final/runs/cd613bc7b996042b/`: team-supplied Windows outputs used in the final report.
-- `results/final/runs/8fc1a57f00ccdff3/`: earlier assistant-supported Linux reference, retained separately.
-- `results/final/active_run.json`: explicit selection of the report execution, with provenance and verification limits.
-- `presentation/Soutenance_Berkowicz_Morin.pptx`: the actual presented PowerPoint, preserved unchanged. The folder also contains the initial speaking script, code defence preparation and historical slide outline.
-- `ai_governance/`: contributions, genuine prompt evidence and audited flaws.
+## Results and verification
 
-The team supplied the executed notebook 06 and matching original aggregate exports on 9 December: Windows 11/Python 3.13.7, run cd613bc7b996042b. All six code cells are executed without recorded errors; the four embedded PNGs match the supplied exported images byte for byte. Editorial corrections update stale Linux narrative/metadata only and preserve all supplied code, execution counts and saved outputs.
+The final test was first evaluated on 8 December in a Linux run executed with ChatGPT, retained in `results/final/runs/8fc1a57f00ccdff3/`. Our Windows run on 9 December reproduced the same fixed protocol and is retained in `results/final/runs/cd613bc7b996042b/`. The report uses the Windows results. The same held-out sample was evaluated twice; these are not independent validation samples, and no model or threshold was retuned between runs.
 
-The earlier assistant-supported Linux/Python 3.12.16 reference remains separately documented. The same reserved test and frozen choices underpin both runs, so this reproduction is not a second independent validation sample. CatBoost aggregate ranking scores agree, while logistic AUC differs by about 0.0000057. The public review checks metadata, arithmetic and notebook consistency; private model and prediction files were not supplied for a new independent score recomputation.
+`results/final/protocol.json` records the fixed choices, and `active_run.json` identifies the report's run. Saved checks reconcile source identities, execution order, notebook outputs and aggregate metrics. `delivery_manifest.json` lists SHA-256 digests of project files, excluding itself. The public review supports recorded consistency; it is not a new independent score recomputation from applicant-level predictions.
 
-Intervals condition on the trained models, split and observed class counts. They omit refitting variability, population drift and subgroup guarantees. The threshold reflects an illustrative development recall target, not a validated lending-cost optimum. No loan decision policy or fairness claim follows from these scores.
+The uncertainty intervals condition on fitted models, the split and observed class counts. They omit refitting variability, population drift and subgroup guarantees. The report discusses false-alert burden, missing data, opaque external scores and fairness limits.
 
-The original development helper bytes, notebook code and saved outputs are retained. The final-stage code uses the strict metric entry point. A separate final_figures.py renderer fixes PR interpolation while preserving frozen scoring-source bytes and all numeric results (audit A7). Governance documents disclose AI drafting and execution support; both students remain responsible for understanding and defending the work.
+## AI assistance
 
-Detailed French instructions: `STEP4_README.md`. Original stage notes remain historical; their “final test unopened” statements apply to those stages only.
-
-## Written clarification after the 11 December presentation
-
-The final report now explains the illustrative recall objective, its precision and alert-burden cost, measured class-composition coefficients and the synthetic matrix-input case that returned accuracy 2.0. It also details AI assistance. This is a documentation revision: model choices, thresholds, frozen source, notebooks and experiment outputs are unchanged.
-
-The actual presented deck is retained at `presentation/Soutenance_Berkowicz_Morin.pptx`. The initial speaking script remains available with the corrected allocation (Anaïs 1–5, Clémence 6–10), without a timing table.
+ChatGPT assisted with protocol and code drafts, explanations, checks, document preparation and the earlier reference execution. Claude helped format oral-support material. We disclose these tasks and the verified corrections in the governance files. Both authors remain responsible for understanding and explaining the submitted work. Historical reports and development-stage notes describe the project at their original stage.

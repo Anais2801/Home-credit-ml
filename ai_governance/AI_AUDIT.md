@@ -1,8 +1,8 @@
 # AI audit — evidence, corrections and limits
 
-Anaïs Berkowicz and Clémence Morin — updated 5 December 2026.
+Anaïs Berkowicz and Clémence Morin — updated 22 December 2026.
 
-Four technical or analytical cases are documented (A1, A2, A5, A6). A3 and A4 are retained only as workflow history and are not used to increase the count of substantive ML cases. The ultimate assessment of whether each case meets the rubric belongs to the teacher. A2 concerns reporting provenance; A5 and A6 are latent reuse/validation defects whose effect on the recorded experiments is explicitly limited below. Follow-up contacts organise explanations; the source of each discovery remains explicit. The authors worked together on milestone 3 and review these explanations jointly.
+The final audit contains four technical cases: A1 (histogram boundaries), A5 (cleaning reuse), A6 (metric-input validation) and A7 (precision–recall interpolation). A2 is an additional reporting-provenance case. A3 and A4 are retained as workflow history and are not counted as technical ML errors. Each case records the cause, correction, verification and effect on the measured results. Follow-up responsibilities and AI assistance are disclosed; they do not imply independent student discovery of every issue. The earlier milestone-3 review covered A1, A2, A5 and A6; A7 was added during final-stage visual review.
 
 ## A1 — Class-specific histogram boundaries
 
@@ -105,7 +105,7 @@ No prompts, student discoveries, final-test scores or independent replications h
 
 ## Final-stage verification boundary — 8 December 2026
 
-The four substantive audit cases above remain the actual documented cases; no extra AI mistake or student discovery is invented for the final report. Historical no-final-test statements describe milestone 3.
+The earlier audit cases remain documented. The final technical set is A1, A5, A6 and A7, with A2 retained as a reporting-provenance case. Historical statements that the final test had not been evaluated refer to milestone 3.
 
 For milestone 4, the selected model, original logistic reference, thresholds and inference settings were frozen before the assistant's reference evaluation. Six source hashes, original split-ID digests and raw SHA are checked. Sixteen pre-evaluation software checks passed, including tied-rank score agreement, deterministic resampling, zero paired differences for identical predictions, protocol tampering refusal and the completed-fit gate. The final actual run then fitted only on development rows and evaluated the reserved test. It uses the strict metric wrapper, not malformed-input behaviour from A6.
 
