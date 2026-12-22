@@ -1,5 +1,5 @@
 {
-  "created_date": "2026-12-11",
+  "created_date": "2026-12-22",
   "files_sha256": {
     ".gitattributes": "fba144688a1a604fa75c7bc94eda9e7967b0f0a673a1cdec5f5b2eb4251b9165",
     ".gitignore": "f1c8d573508ef87bce1e9ccf8a2ece9b8d559457edb6a3639864b50e69d66821",
@@ -33,6 +33,7 @@
     "report/Rendu3_Berkowicz_Morin.tex": "47ccc9b45ca77b8a53d731015dc7e453868d60b8ca549ceade2c82d9c7ba6eeb",
     "report/Rendu4_Berkowicz_Morin.pdf": "e078ce0f9f1a51b2592c0bce995c7e2b88b7829694d6384a100a0c9c2450155d",
     "report/Rendu4_Berkowicz_Morin.tex": "0140a1bb1fa2e7801ff37ce5b0cb577dbe464495c579f6e1840e636edcfa670b",
+    "report/render_report_figures.py": "8ff8079f33d4fcf60d59f7ec060a216bc93df1d5a5fb2136811922837721eb81",
     "requirements.txt": "2b9dcaecf2e6081ca60ea7da16bcd6e9ec8a0b45f73584de40251f28e0efd955",
     "requirements_step3.txt": "471ebb22a6b790636de583378284dd0f7b4c25e19ed3232caa562311e8196a0a",
     "results/Baseline_Notes.md": "f0b15df657a23b445d8efcc80329e57c24a326b9cbeb7530709de0f1adb9acb6",
